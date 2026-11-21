@@ -131,11 +131,12 @@ _TKWF（源码 + docs/ 源文档）  ←——— 唯一事实来源 ———  
 
 ### 2.4 版本号维护清单（每次打 tag 前检查）
 
-- [ ] 运行 `pwsh docs/prebuild.ps1` 同步 3 处版本号
-- [ ] 检查 `README.md` 的"当前同步版本"与 `_TKWF` CHANGELOG 一致
-- [ ] 检查 `docs/articles/` 下文章中的版本引用是否过时
-- [ ] 检查 `docs/404.md` / `docs/robots.txt` 中的版本/链接引用
-- [ ] 构建验证：`docfx build docs/docfx.json` 零 warning
+- [ ] 改框架版本后先跑 `pwsh docs/prebuild.ps1`（同步七处版本号；CI 也会跑并校验无漂移）
+- [ ] 跑 `pwsh scripts/self-check.ps1`（L1 全绿方可提交：版本一致/死链/真孤儿/schema/scaffold/CONTENT_MAP/llms.txt 链接；L2 提示教程头注版本供人工判定）——这一条已覆盖原"README 版本/文章版本引用"等机械检查，细节见私有仓《自检与优化机制.md》
+- [ ] 文章**正文**中的版本引用无自动检查（SC-09 仅覆盖教程头注），靠人工抽查
+- [ ] 构建验证由 CI 门禁承担（SC-06：docfx 0 error + 允许 DocFX 固有 project-ref warning 与框架侧 NU19xx；SC-16：API 产物计数 ≥700）；本地可选 `docfx build docs/docfx.json`
+
+> 原清单中的"检查 404.md / robots.txt 版本引用"已删除——两文件实际无版本引用（404.md 无、robots.txt 仅 Sitemap 链接），属无效检查项。
 
 ---
 
