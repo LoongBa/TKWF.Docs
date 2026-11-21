@@ -159,6 +159,22 @@ if (-not (Test-Path -LiteralPath $cmapPath)) {
     else { Warn 'SC-17' 'CONTENT_MAP 未登记项' ("未登记: " + ($unreg -join ', ')) }
 }
 
+# ---------- SC-18 llms.txt 文章链接一致性（Agent 入口，改名即静默破损检索面） ----------
+Write-Host "SC-18 llms.txt 链接一致性"
+$llmsPath = Join-Path $docs 'llms.txt'
+if (-not (Test-Path -LiteralPath $llmsPath)) {
+    Warn 'SC-18' 'llms.txt 缺失（Agent 入口不可用）' ''
+} else {
+    $llmsText = Get-Content -LiteralPath $llmsPath -Encoding utf8 -Raw
+    $brokenLlms = @()
+    foreach ($m in [regex]::Matches($llmsText, '/articles/([^\s\)]+)\.html')) {
+        $rel = $m.Groups[1].Value + '.md'
+        if (-not (Test-Path -LiteralPath (Join-Path $docs ('articles/' + $rel)))) { $brokenLlms += $rel }
+    }
+    if ($brokenLlms.Count -eq 0) { Pass 'SC-18' 'llms.txt 文章链接均有效' '' }
+    else { Fail 'SC-18' 'llms.txt 存在断链（Agent 检索面破损）' ("断链: " + ($brokenLlms -join ', ')) }
+}
+
 # ---------- SC-09 教程头注版本锚点（L2 提示：源文档溯源，人工判定是否内容基准） ----------
 Write-Host "SC-09 教程版本锚点"
 $sitePath = Join-Path $docs 'content/site.json'
