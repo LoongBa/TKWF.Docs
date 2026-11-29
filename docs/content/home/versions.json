@@ -1,17 +1,17 @@
 [
   {
-    "version": "4.10.140",
-    "date": "2026-11-21",
-    "description": "登录管线扩展透传"
+    "version": "4.10.154",
+    "date": "2026-11-29",
+    "description": "复核条件项收尾"
   },
   {
-    "version": "4.10.139",
-    "date": "2026-11-21",
-    "description": "chore(deps): 依赖升级到正式版最新 + NuGet 漏洞清零"
+    "version": "4.10.153",
+    "date": "2026-11-29",
+    "description": "SG1b 未解析方法特性诊断"
   },
   {
-    "version": "4.10.138",
-    "date": "2026-11-21",
-    "description": "EduPlatform《框架组-优化建议汇总》复核处置：VEntity 只读链路口径校正 + 模板策略单源收口 + 脚手架修复立项"
+    "version": "4.10.152",
+    "date": "2026-11-29",
+    "description": "SG1a 空壳路径扩展发现修复"
   }
 ]

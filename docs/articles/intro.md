@@ -207,7 +207,7 @@ public class ReportService(DomainUser<AppUserInfo> user) : DomainServiceBase<App
 
 TKWF 的架构约束让 AI 生成代码**结构性可靠**：
 
-- **编译期约束** — SG 在编译时验证所有结构性契约（诊断码体系 123 项属性，含 Error/Warning 分级），不合规直接报错
+- **编译期约束** — SG 在编译时验证所有结构性契约（诊断码体系 131 项属性，含 Error/Warning 分级；以 D18A 总表为准），不合规直接报错
 - **两道防线** — 编译器拦截结构性错误（接口/返回类型/命名/架构边界）；运行时拦截行为错误（授权/验证/事务）
 - **粒度细分** — 元数据管线分五生成器（SG1a/SG1b/SG2a/SG2b/SG3），每层职责单一，Agent 无需理解全局架构
 - **12 个框架级 Skills** — 设计→实体→业务→测试→前端→Mock + 扩展/分析/AI，Agent 按 skill 分步完成开发
