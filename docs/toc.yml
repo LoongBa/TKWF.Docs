@@ -21,6 +21,20 @@
           href: articles/explanation/event-bus.md
         - name: Agentic Coding 友好度评估
           href: articles/explanation/agentic-evaluation.md
+        - name: AOP 为什么编译期生成
+          href: articles/explanation/aop-by-design.md
+        - name: 门控机制
+          href: articles/explanation/gates.md
+        - name: VEntity 读写分离（CQRS）
+          href: articles/explanation/cqrs-read-write.md
+        - name: VEntity 统计与聚合
+          href: articles/explanation/ventity-aggregate.md
+        - name: 后台作业
+          href: articles/explanation/background-jobs.md
+        - name: 多租户
+          href: articles/explanation/multi-tenancy.md
+        - name: 事件的表现层消费
+          href: articles/explanation/event-consumption.md
         - name: 扩展机制系列
           items:
             - name: 扩展子系列索引
@@ -35,6 +49,11 @@
               href: articles/explanation/extensions/navigation.md
     - name: 决策指南
       href: articles/decision-guides/choose-transport.md
+      items:
+        - name: 控制器路径选型：Path A vs Path B
+          href: articles/decision-guides/choose-controller-path.md
+        - name: 集成形态选型：Web / Blazor / MAUI / Testing
+          href: articles/decision-guides/choose-integration.md
 - name: 🏗️ 框架概览
   href: articles/intro.md
 - name: 🧩 核心概念
@@ -50,6 +69,8 @@
       href: articles/core-concepts/transactions.md
     - name: 代码生成
       href: articles/core-concepts/code-generation.md
+    - name: 领域数据服务
+      href: articles/core-concepts/data-services.md
 - name: 🔐 安全
   href: articles/security/authentication.md
   items:
@@ -88,6 +109,8 @@
       href: articles/client/graphql-client.md
     - name: REST 客户端
       href: articles/client/rest-client.md
+    - name: ts-client-mock 前端 Mock 测试
+      href: articles/client/ts-client-mock.md
 - name: ⚙️ 进阶
   href: articles/advanced/configuration.md
   items:
