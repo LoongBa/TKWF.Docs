@@ -1,5 +1,10 @@
 [
   {
+    "version": "4.10.156",
+    "date": "2026-11-29",
+    "description": "AE-Kit 发布纳入框架发布、版本一致"
+  },
+  {
     "version": "4.10.154",
     "date": "2026-11-29",
     "description": "复核条件项收尾"
@@ -8,10 +13,5 @@
     "version": "4.10.153",
     "date": "2026-11-29",
     "description": "SG1b 未解析方法特性诊断"
-  },
-  {
-    "version": "4.10.152",
-    "date": "2026-11-29",
-    "description": "SG1a 空壳路径扩展发现修复"
   }
 ]

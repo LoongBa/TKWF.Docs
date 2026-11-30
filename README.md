@@ -4,7 +4,7 @@
 
 [![Build and Deploy Docs](https://github.com/LoongBa/TKWF.Docs/actions/workflows/docfx.yml/badge.svg)](https://github.com/LoongBa/TKWF.Docs/actions/workflows/docfx.yml)
 
-**当前同步版本：V4.10.154**（文档与框架 [LoongBa/TKW.Framework](https://github.com/LoongBa/TKW.Framework) 保持同步）
+**当前同步版本：V4.10.156**（文档与框架 [LoongBa/TKW.Framework](https://github.com/LoongBa/TKW.Framework) 保持同步）
 
 ---
 
@@ -144,7 +144,7 @@
 - **REST 投影** — `?fields=User.Name` 嵌套属性选择，返回树形原结构（V4.9.12+）
 - **安全体系** — AuthorityFilter + Role-based + Challenge-Response 登录
 - **系统角色** — SystemActor 体系 + `scope.System` 系统作用域 API（V4.9.9+）
-- **Agentic Skills** — 7 个框架级 Skills（设计→实体→业务→测试→前端→Mock），Agent 按 skill 分步完成开发
+- **Agentic Skills** — 15 个框架级 Skills（设计→实体→业务→测试→前端→UI→发布），Agent 按 skill 分步完成开发
 - **前后端一致** — ts-client（TS SDK）+ ts-client-mock（两级 Mock），C# 与 TS API 形态完全镜像
 
 ## V5.0 路线图

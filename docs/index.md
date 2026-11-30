@@ -7,7 +7,7 @@ _layout: landing
 <div class="hero-section">
   <div class="hero-badges">
     <img src="https://img.shields.io/badge/.NET-10-blue" alt=".NET 10" />
-    <img src="https://img.shields.io/badge/version-4.10.154-green" alt="Version 4.10.154" />
+    <img src="https://img.shields.io/badge/version-4.10.156-green" alt="Version 4.10.156" />
     <img src="https://img.shields.io/badge/Agentic-Engineering-purple" alt="Agentic Engineering" />
   </div>
 <h1>TKW.Framework — 让 Agentic Engineering 更可控、更可靠的软件开发框架</h1>
@@ -137,7 +137,7 @@ public class OrderService(DomainUser<AppUserInfo> user)
   <div class="banner-icon">📚</div>
   <div class="banner-content">
     <h3>文档 — Agent 无需先验知识，按图索骥</h3>
-    <p>AI 无需了解框架约定，无需读大量源码。<br>7 个框架级 Skills 分步引导 + <code>Domain Map/Api 文档</code> + 阅读活文档替代源码 + <code>TKWF_Rules.md</code> 路由中枢——Agent 只加载当前域薄索引，无需理解全局架构。</p>
+    <p>AI 无需了解框架约定，无需读大量源码。<br>15 个框架级 Skills 分步引导 + <code>Domain Map/Api 文档</code> + 阅读活文档替代源码 + <code>TKWF_Rules.md</code> 路由中枢——Agent 只加载当前域薄索引，无需理解全局架构。</p>
   </div>
 </div>
 
@@ -437,7 +437,7 @@ await server.listen(4000);
 <div class="scenario-card">
   <div class="scenario-card-header">🔟 Agentic Skills + 人机友好文档</div>
   <div class="scenario-card-body">
-    <p>7 个框架级 Skills（设计→实体→业务→测试→前端→Mock），Agent 按 skill 分步完成开发。</p>
+    <p>15 个框架级 Skills（设计→实体→业务→测试→前端→UI→发布），Agent 按 skill 分步完成开发。</p>
     <p>llms.txt + AC01-06 速查卡 + 活文档 + 编译错误速查——给 Agent 的"指南针而非百科全书"。</p>
 
 ```text
@@ -487,7 +487,7 @@ tkwf-tsclient-mock → Mock 数据生成
   <div class="feature-card">
     <div class="card-icon">🤖</div>
     <h3>Agentic Skills</h3>
-    <p>7 个框架级 Skills（设计→实体→业务→测试→前端→Mock），Agent 按 skill 分步完成开发。</p>
+    <p>15 个框架级 Skills（设计→实体→业务→测试→前端→UI→发布），Agent 按 skill 分步完成开发。</p>
   </div>
   <div class="feature-card">
     <div class="card-icon">📦</div>
@@ -524,9 +524,9 @@ tkwf-tsclient-mock → Mock 数据生成
 
 | 版本 | 日期 | 核心内容 |
 |:-----|:-----|:---------|
+| **4.10.156** | 2026-11-29 | AE-Kit 发布纳入框架发布、版本一致 |
 | **4.10.154** | 2026-11-29 | 复核条件项收尾 |
 | **4.10.153** | 2026-11-29 | SG1b 未解析方法特性诊断 |
-| **4.10.152** | 2026-11-29 | SG1a 空壳路径扩展发现修复 |
 
 > 完整变更历史见 [TKWF CHANGELOG](https://github.com/LoongBa/TKW.Framework/blob/master/docs/CHANGELOG.md)
 

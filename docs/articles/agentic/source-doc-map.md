@@ -139,9 +139,9 @@ description: TKWF 源文档 D/G/T/xCodeGen 系列与公开文章的完整映射�
 | `AC-Docs/AC04-TS前端开发简明指南.md` | — | Tkwf 门面初始化 + Use/QueryBuilder 调用 + 认证 + 错误处理（对应 G07C/G07C-Query） |
 | `AC-Docs/AC05-条件表达式构建器简明指南.md` | — | （Agent 版）条件表达式构建器速查清单（原 G06B-Agentic 迁移，对应 G06B） |
 | `AC-Docs/AC06-Entity映射与查询条件配置简明指南.md` | — | （Agent 版）Entity 映射与查询条件配置速查清单（原 G06C-Agentic 迁移，对应 G06C） |
-| `AE-Kit/README.md` | — | **AE-Kit（Agentic Engineering Kit）v1.0.0**：已取代 AC-Kit 成为对外知识层（2026-11 定版）——设计目的/使用流程/安装部署；旧 AC-Kit 整体归档 `docs/_Archive/AC-Kit/` |
+| `AE-Kit/README.md` | — | **AE-Kit（Agentic Engineering Kit）**：v4.10.156 起版本与框架 tag 一致（npm `@tkwf/ae-kit` = 框架版本去 v；历史 1.0.x 独立版本线已废弃）——已取代 AC-Kit 成为对外知识层（2026-11 定版），设计目的/使用流程/安装部署；旧 AC-Kit 整体归档 `docs/_Archive/AC-Kit/` |
 | `AE-Kit/使用指南.md` | — | AE-Kit 使用指南 |
-| `AE-Kit/skills/README.md` | — | Skill 索引与路由：12 技能总表（触发/参数/交付物/实测状态）+ 典型链路 + 选择规则 |
+| `AE-Kit/skills/README.md` | — | Skill 索引与路由：15 技能总表（触发/参数/交付物/实测状态）+ 典型链路 + 选择规则 |
 | `AE-Kit/skills/tkwf-solution/SKILL.md` | — | 解决方案 skill（v1.8.0+）：新建/修改/增补 solution、csproj 引用模式、环境前置检查（env-check.ps1）、CLI 参数核验 |
 | `AE-Kit/skills/tkwf-specs/SKILL.md` | — | 设计编译与执行编排 skill（替代原 tkwf-design）：需求 IR → 切片 → 交接；Section/Stage 编排 |
 | `AE-Kit/skills/tkwf-entity/SKILL.md` | — | Entity/VEntity skill（含 VEntity 设计 Step A，原 tkwf-ventity-design 并入）；references/ 自包含速查（VEntity开发速查/Dto最小化-字段裁剪速查/领域开发-常见问题速查） |
@@ -154,13 +154,16 @@ description: TKWF 源文档 D/G/T/xCodeGen 系列与公开文章的完整映射�
 | `AE-Kit/skills/tkwf-analytics-view/SKILL.md` | — | 分析/图表意图 → 视图定义 skill（data-contract / chart_spec / manifest） |
 | `AE-Kit/skills/tkwf-business/SKILL.md` | — | 业务规则物化 skill（`.TKWF/{Domain}/Business.md` + 编号双模式 IR registry） |
 | `AE-Kit/skills/tkwf-design-principles/SKILL.md` | — | 框架自身设计原则 skill（元原则 + P1-P15 + 错误模式清单）；references/ 内联全部 guides（ADR编写/Agent 行为守则/契约比对测试/SG架构规则/生成代码防绕过/设计原则手册+分篇/迭代与发布纪律/浏览器走查/服务组合与禁止构造注入/文档操作/预存问题修复）— 2026-11 引导-自包含-收尾 |
+| `AE-Kit/skills/tkwf-extension-ui/SKILL.md` | — | 扩展 UI 装配面设计 skill（RCL 包/页面贡献/PageDescriptor/路由前缀/权限键；UI 包零持久化零配置） |
+| `AE-Kit/skills/tkwf-use-extension-ui/SKILL.md` | — | 消费方扩展 UI 装配 skill（引用 UI RCL 包 + PageAssemblyWebExtension 两行装配；WASM/Server 双宿主） |
+| `AE-Kit/skills/tkwf-ui-split-back/SKILL.md` | — | 消费方 UI 拆回扩展仓的回收评审 runbook（六标准 + 契约冻结 + Oracle 方案评审） |
 | `D26A-规则与Skill优化方法论.md` | — | 方法论（非设计原则）：如何优化规则类文档（`guides/*.md`、`skills/*/SKILL.md`）——三层结构、判据化、冷启动防线、反馈闭环、载体门禁（由 v4.10.116~117「设计原则 v2 优化」实践提炼） |
 | `D26B-tkwf-extension-设计与经验.md` | — | tkwf-extension skill 唯一版本流水与踩坑记录（2026-11-07 自 SKILL.md frontmatter 迁出）：V2.6（v4.10.113 ADR129 fallback 过滤链生效）V2.5（v4.10.112 ADR128 三码）V2.3（v4.10.92 ADR118 TUser 单一权威）等；方法论见 D26A |
 | `D26C-tkwf-use-extension-设计与经验.md` | — | tkwf-use-extension skill 唯一版本流水与踩坑记录（2026-11-07 自 SKILL.md frontmatter 迁出）：V1.8（v4.10.112 ADR128）V1.7（ADR118/TUSER001）V1.6（v4.10.73 页面装配）等；方法论见 D26A |
 
 ---
 
-> 对齐 TKWF：V4.10.154 · 2026-11-19
+> 对齐 TKWF：V4.10.156 · 2026-11-19
 
 
 

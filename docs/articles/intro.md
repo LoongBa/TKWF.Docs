@@ -317,19 +317,27 @@ TKWF 的架构约束让 AI 生成代码**结构性可靠**：
 
 TKWF 不只是框架，还自带让 Agent 端到端完成开发的基础设施：
 
-### 7 个框架级 Skills
+### 15 个框架级 Skills（AE-Kit）
 
-将需求分析文档交给 Agent，按 skill 分步编写 Entity / Service / UI 即可完成开发：
+将需求分析文档交给 Agent，按 skill 分步完成设计→实体→业务→服务→测试→前端→UI→发布：
 
 | Skill | 职责 |
 |:--|:--|
-| `tkwf-design` | 设计阶段（需求→R/S/DS/U 文档 + HANDOVER） |
+| `tkwf-specs` | 设计编译与执行编排（需求 IR → 切片 → 交接） |
+| `tkwf-design-principles` | 框架自身设计原则（P1-P15，框架开发专用） |
+| `tkwf-solution` | 新建/修改解决方案与 csproj |
 | `tkwf-business` | 业务规则物化（`.TKWF/{Domain}/Business.md`） |
 | `tkwf-entity` | Entity / VEntity 编写 |
-| `tkwf-service` | DomainService 编写 |
+| `tkwf-service` | DomainService / DataService 编写 |
+| `tkwf-extension` | 扩展模块开发（扩展=业务领域开发） |
+| `tkwf-extension-ui` | 扩展 UI 装配面设计 |
+| `tkwf-use-extension` | 消费方接入扩展 |
+| `tkwf-use-extension-ui` | 消费方接入扩展 UI |
+| `tkwf-ui-split-back` | 消费方 UI 拆回扩展仓评审 |
 | `tkwf-test` | Contract 测试（InMemory DAC） |
 | `tkwf-tsclient` | 前端 RPC 调用 |
 | `tkwf-tsclient-mock` | Mock 数据生成 |
+| `tkwf-analytics-view` | 分析意图 → AnalysisSpec 产物 |
 
 **增量变更路由**：`TKWF_Rules.md` 路由中枢分类变更信号 → 加载匹配 skill → `Business.md` 门控确保业务规则先物化。Agent 只加载当前域的薄索引，不读整个代码库。
 
