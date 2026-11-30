@@ -17,7 +17,7 @@ description: 5 分钟快速开始：从 NuGet 安装到 [GenerateController] 标
 
 ```shell
 dotnet add package TKWF.Domain
-dotnet add package TKWF.Domain.ApiService.HotChocolate  # GraphQL
+dotnet add package TKWF.Domain.Api.HotChocolate  # GraphQL
 dotnet add package TKWF.Domain.Web                      # Web 集成
 ```
 
@@ -110,7 +110,7 @@ query {
 
 ## 下一步
 
-- 添加 `[AuthorityFilter]` 保护方法 → [授权指南](security/authorization.md)
+- 添加 `[AuthorityFilter<AppUserInfo>]` 保护方法 → [授权指南](security/authorization.md)
 - 使用 `[Transactional]` 包裹多步写入 → [AOP 管线](core-concepts/aop-pipeline.md)
 - 探索 RPC 远程过程调用 → [RPC 传输](transport/rpc.md)
 - 完整配置选项 → [配置参考](advanced/configuration.md)

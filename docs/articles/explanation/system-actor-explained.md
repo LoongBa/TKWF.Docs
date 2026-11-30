@@ -81,7 +81,8 @@ public class SystemUser<TUserInfo> : DomainUser<TUserInfo>
 
 ```csharp
 // 无人操作时进入系统作用域（无回调重载，返回作用域对象）
-await using var sysScope = await domainHost.BeginSystemScopeAsync(sp);
+// v4.10.129 起 IServiceProvider 重载已移除；如需外部作用域改传 IServiceScope
+await using var sysScope = await domainHost.BeginSystemScopeAsync();
 
 // 系统作用域内：scope.User 即 SystemUser
 await sysScope.User.Use<IXxxService>().SomeMethodAsync(...);

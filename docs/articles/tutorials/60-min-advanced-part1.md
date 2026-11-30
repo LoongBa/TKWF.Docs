@@ -4,7 +4,7 @@ description: 60 分钟进阶教程：构建订单系统，学习 DomainUser 运�
 ---
 # 60 分钟进阶：完整业务系统（上）
 
-> 源文档：[D01](https://github.com/LoongBa/TKW.Framework/blob/master/docs/D01-Domain%E8%BF%90%E8%A1%8C%E6%97%B6%E4%B8%8A%E4%B8%8B%E6%96%87.md) · [D04](https://github.com/LoongBa/TKW.Framework/blob/master/docs/D03-AOP%E6%8B%A6%E6%88%AA%E4%B8%8E%E4%BA%8B%E5%8A%A1%E4%B8%8E%E9%AA%8C%E8%AF%81.md) · [D05](https://github.com/LoongBa/TKW.Framework/blob/master/docs/D05-%E5%A4%9A%E5%BD%A2%E6%80%81%E5%AE%A2%E6%88%B7%E7%AB%AF%E9%9B%86%E6%88%90%E6%9E%B6%E6%9E%84.md) · V4.9.10
+> 源文档：[D01](https://github.com/LoongBa/TKW.Framework/blob/master/docs/D01-Domain%E8%BF%90%E8%A1%8C%E6%97%B6%E4%B8%8A%E4%B8%8B%E6%96%87.md) · [D03](https://github.com/LoongBa/TKW.Framework/blob/master/docs/D03-AOP%E6%8B%A6%E6%88%AA%E4%B8%8E%E4%BA%8B%E5%8A%A1%E4%B8%8E%E9%AA%8C%E8%AF%81.md) · [D05](https://github.com/LoongBa/TKW.Framework/blob/master/docs/D05-%E5%AE%BF%E4%B8%BB%E9%9B%86%E6%88%90%E4%B8%8E%E9%85%8D%E7%BD%AEV2-Web-Blazor-MAUI-Testing.md) · V4.10.156
 
 ---
 
@@ -78,7 +78,7 @@ public async Task ProcessOrderAsync(long orderId)
 ```csharp
 // 后台 Job 中
 // 无回调重载：await using 接收 DomainSessionScope<TUserInfo>，出作用域自动恢复上下文
-await using var sysScope = await domainHost.BeginSystemScopeAsync(sp);
+await using var sysScope = await domainHost.BeginSystemScopeAsync();
 // sysScope.System 表示系统身份（仅系统作用域内可用）
 // 领域服务可用，审计写 ActorType=System
 await sysScope.System.Use<OrderService>().ReconcileOrdersAsync();
@@ -131,12 +131,12 @@ public async Task TransferFundsAsync(long fromId, long toId, decimal amount)
 AddGlobalFilter(new AuthorityFilterAttribute<DmpUserInfo>());
 
 // 控制器级
-[AuthorityFilter]
+[AuthorityFilter<DmpUserInfo>]
 public class OrderController : DomainControllerBase<DmpUserInfo>
 {
     public OrderController(DomainUser<DmpUserInfo> user) : base(user) { }
 
-    [RequireRoleFlag("Admin", "Finance", Match = MultiRoleMatch.Any)]
+    [RequireRoleFlag(RoleLogic.Any, "Admin", "Finance")]
     public async Task RefundAsync(long orderId) { /* ... */ }
 }
 ```
@@ -192,7 +192,7 @@ public async Task CompleteOrderAsync(long orderId)
 
     // 更新订单状态（写操作经 DataService）
     order.Status = OrderStatus.Completed;
-    await User.Use<OrderDataService>().UpdateAsync(order);
+    await User.Use<OrderDataService>().UpdateAsync(orderId, order);
 }
 ```
 

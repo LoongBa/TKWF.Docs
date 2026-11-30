@@ -21,7 +21,7 @@ dotnet add package TKWF.Domain.Web
 // Program.cs
 builder.ConfigWebAppDomain<AppUserInfo, AppDomainInitializer>()
     .UseWebSession()
-    .UseGraphQLApiService<AppUserInfo>()  // 或 UseRestApiService
+    .UseApiService(opt => opt.UseGraphQL("/graphql"))  // 或 opt.UseRest("/api")
     .Build();
 ```
 
@@ -91,8 +91,7 @@ public class AppDomainInitializer : DomainHostInitializerBase<AppUserInfo>
 ```csharp
 builder.ConfigWebAppDomain<AppUserInfo, AppDomainInitializer>(cfg =>
 {
-    cfg.UseHostContextExtraction<AppUserInfo>()
-       .UseWebSession();
+    cfg.UseHostContextExtraction<WebContextExtractorMiddleware>();
 });
 ```
 
@@ -120,7 +119,7 @@ var tenantId = ambient.Get<string>("TenantId");
 ```csharp
 builder.ConfigWebAppDomain<AppUserInfo, AppDomainInitializer>(cfg =>
 {
-    cfg.SetExcludedPathPrefixes("/scalar", "/public");
+    cfg.HttpAuth.SetExcludedPathPrefixes("/scalar", "/public");
     // 最终排除集：/scalar, /public + 5 个框架生命线前缀（强制追加）
     // /api/auth/login, /api/auth/logout, /health, /healthz, /Setup
 });
@@ -153,9 +152,8 @@ protected override string OnResolveTenantConnectionString(
 builder.ConfigWebAppDomain<AppUserInfo, AppDomainInitializer>(cfg =>
 {
     cfg.UseFreeSqlEntityDAC(
-        "Host=localhost;Port=5432;Database={0};Username=postgres",
-        isDevelopment: true,
-        DataType.PgSql);
+        FreeSql.DataType.PostgreSQL,
+        "Host=localhost;Port=5432;Database={0};Username=postgres");
 });
 ```
 
@@ -163,25 +161,31 @@ builder.ConfigWebAppDomain<AppUserInfo, AppDomainInitializer>(cfg =>
 
 ## 配置选项
 
+不存在 `WebOptions` 类型，也没有 `cfg.Web` / `CorsOrigins` / `RoutePrefix` 属性。真实配置面：`cfg.HttpAuth`（认证排除路径）、`cfg.UseHostContextExtraction<TMiddleware>()`（上下文提取）、`UseApiService(opt => ...)`（GraphQL/REST 路由与前缀）；CORS 在 `.RegisterServices(...)` 闭包内经 `services.AddCors(...)` 配置（见 [G05](https://github.com/LoongBa/TKW.Framework/blob/master/docs/G05-宿主集成与配置V2指南.md) §2.1）。
+
 ```csharp
 builder.ConfigWebAppDomain<AppUserInfo, AppDomainInitializer>(cfg =>
 {
-    cfg.Web = new WebOptions
-    {
-        CorsOrigins = new[] { "https://app.example.com" },
-        CorsAllowCredentials = true,
-        RoutePrefix = "api/v1",
-    };
-
-    cfg.SetExcludedPathPrefixes("/scalar", "/public");
-    cfg.UseHostContextExtraction<AppUserInfo>();
-    cfg.UseFreeSqlEntityDAC("...", true, DataType.PgSql);
+    cfg.HttpAuth.SetExcludedPathPrefixes("/scalar", "/public");
+    cfg.UseHostContextExtraction<WebContextExtractorMiddleware>();
+    cfg.UseFreeSqlEntityDAC(FreeSql.DataType.PostgreSQL, "...");
 });
+
+builder.ConfigWebAppDomain<AppUserInfo, AppDomainInitializer>()
+    .UseWebSession()
+    .UseApiService(opt =>
+    {
+        opt.UseGraphQL("/graphql");
+        opt.UseRest("/api/v1");   // REST 路由前缀在此指定
+    })
+    .Build();
 ```
 
-## 初始化器钩子速查（V4.9.21+）
+## 初始化器钩子速查
 
-V4.9.21 将初始化器钩子收敛为 **9 个**：
+> **历史口径（V4.9.21）**：当时将初始化器钩子收敛为 **9 个**（见下表）。当前版本已演进为 **≥18 个**，权威清单见 [D04 — 领域初始化器设计：模板方法体系与内置能力](https://github.com/LoongBa/TKW.Framework/blob/master/docs/D04-领域初始化器设计-模板方法体系与内置能力.md) §2（含 `ConfigureGlobalFilters`、`OnValidateRuntimeGatesAsync`、`ConfigureExtensions`、`InitializeExtensionsAsync`、`OnAfterBootstrapAsync` 等后续新增钩子）。
+
+**V4.9.21 历史 9 钩子表**：
 
 | 钩子 | 用途 |
 |:-----|:------|

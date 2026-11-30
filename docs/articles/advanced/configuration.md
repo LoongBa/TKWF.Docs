@@ -15,76 +15,53 @@ TKWF 通过 `ConfigWebAppDomain` 方法提供统一的配置入口。
 // 最简配置
 builder.ConfigWebAppDomain<AppUserInfo, AppDomainInitializer>()
     .UseWebSession()
-    .UseGraphQLApiService<AppUserInfo>()
+    .UseApiService(opt => opt.UseGraphQL("/graphql"))
     .Build();
 ```
 
 ## 完整配置选项
 
+> **配置面说明**：`cfg` 为 `DomainWebOptions`（继承 `DomainOptions`），真实属性只有 `IsDevelopment` / `ConnectionString` / `ConfigDictionary` / `Auth` / `AutoMigrateDatabase` / `WebSession` / `HttpAuth` / `UseWebExceptionMiddleware` / `DevRethrowUnknownExceptions` 等。旧文档中的 Session / Authentication / Authorization / AOP / GraphQL / REST / Web 独立选项类**均不存在**——这些概念分别由 `WebSession` / `HttpAuth` / 初始化器钩子 / `UseApiService` 承载。会话策略经 `UseWebSession(o => ...)`，GraphQL/REST 经 `UseApiService(opt => ...)`，全局过滤器经初始化器 `ConfigureGlobalFilters`，CORS 经 `RegisterServices` 闭包内的 `services.AddCors(...)`（见 [G05](https://github.com/LoongBa/TKW.Framework/blob/master/docs/G05-宿主集成与配置V2指南.md) §2.1/§7.3）。
+
 ```csharp
 builder.ConfigWebAppDomain<AppUserInfo, AppDomainInitializer>(cfg =>
 {
-    // ── Host 配置 ──
-    cfg.SetExcludedPathPrefixes("/scalar", "/public");
+    // ── Host / Web 强契约属性 ──
+    cfg.HttpAuth.SetExcludedPathPrefixes("/scalar", "/public");
     // 框架生命线前缀（/api/auth/login, /logout, /health, /healthz, /Setup）强制追加
 
-    cfg.UseHostContextExtraction<AppUserInfo>();
+    cfg.UseHostContextExtraction<WebContextExtractorMiddleware>();
 
-    // ── Session ──
-    cfg.Session = new SessionOptions
-    {
-        Expiration = TimeSpan.FromHours(8),
-        RefreshOnActivity = true,
-        SlidingExpiration = TimeSpan.FromHours(1),
-        TokenSource = TokenSource.BearerHeader,
-    };
+    // ── 会话（cfg.WebSession：WebSessionOptions）──
+    cfg.WebSession.SessionKeyName = "MyAppSession";
+    cfg.WebSession.ExpiredTimeSpan = TimeSpan.FromHours(8);
+    cfg.WebSession.MaxAge = TimeSpan.FromHours(1);
+    cfg.WebSession.HttpOnly = true;
+    cfg.WebSession.AllowQuerySessionKey = false;
 
-    // ── 认证 ──
-    cfg.Authentication = new AuthenticationOptions
-    {
-        ChallengeExpiration = TimeSpan.FromMinutes(5),
-        SessionExpiration = TimeSpan.FromHours(8),
-    };
+    // ── HTTP 认证（cfg.HttpAuth：HttpAuthenticationOptions）──
+    cfg.HttpAuth.Enabled = true;
 
-    // ── 授权 ──
-    cfg.Authorization = new AuthorizationOptions();
-    cfg.Authorization.Policies.Add("OrderApproval",
-        new OrderApprovalPolicy());
-
-    // ── AOP ──
-    cfg.Aop = new AopOptions
-    {
-        EnableGlobalFilters = true,
-    };
-    cfg.Aop.Filters.Add(new LoggingFilter());
-
-    // ── GraphQL ──
-    cfg.GraphQL = new GraphQLOptions
-    {
-        EnablePlayground = true,
-        MaxComplexity = 100,
-    };
-
-    // ── REST ──
-    cfg.Rest = new RestApiOptions
-    {
-        RoutePrefix = "api/v1",
-        EnableOpenApi = true,
-    };
-
-    // ── Web ──
-    cfg.Web = new WebOptions
-    {
-        CorsOrigins = new[] { "https://app.example.com" },
-        CorsAllowCredentials = true,
-    };
-
-    // ── 数据层 ──
+    // ── 异常处理 / 数据层 ──
+    cfg.UseWebExceptionMiddleware = true;
+    cfg.DevRethrowUnknownExceptions = true;
     cfg.UseFreeSqlEntityDAC(
-        "Host=localhost;Port=5432;Database=mydb;Username=postgres",
-        isDevelopment: true,
-        DataType.PgSql);
-});
+        FreeSql.DataType.PostgreSQL,
+        "Host=localhost;Port=5432;Database=mydb;Username=postgres");
+})
+.RegisterServices((services, cfg) =>
+{
+    services.AddCors(o => o.AddPolicy("ProductionPolicy", p => p
+        .WithOrigins("https://app.example.com")
+        .AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
+})
+.UseWebSession()
+.UseApiService(opt =>
+{
+    opt.UseGraphQL("/graphql");
+    opt.UseRest("/api/v1");
+})
+.Build();
 ```
 
 ## cfg 强契约
@@ -117,10 +94,10 @@ cfg.UseFreeSqlEntityDAC(
 ### UseHostContextExtraction
 
 ```csharp
-cfg.UseHostContextExtraction<AppUserInfo>();
+cfg.UseHostContextExtraction<WebContextExtractorMiddleware>();
 ```
 
-在表现层接线上下文提取中间件。配合初始化器钩子 `GetHostContextExtractors()` 返回提取器类型集合。
+在表现层接线上下文提取中间件（`TMiddleware` 为中间件类型，非用户信息类型）。配合初始化器钩子 `GetHostContextExtractors()` 返回提取器类型集合。
 
 > **门控校验**：检测到 `GetHostContextExtractors()` 返回非空但 `UseHostContextExtraction` 未调用时，
 > 配置阶段抛 `DomainException` 引导接线。
@@ -128,7 +105,7 @@ cfg.UseHostContextExtraction<AppUserInfo>();
 ### SetExcludedPathPrefixes
 
 ```csharp
-cfg.SetExcludedPathPrefixes("/scalar", "/public");
+cfg.HttpAuth.SetExcludedPathPrefixes("/scalar", "/public");
 // 最终排除集: /scalar, /public + 5 个强制生命线前缀
 // /api/auth/login, /api/auth/logout, /health, /healthz, /Setup
 ```
@@ -141,40 +118,42 @@ cfg.SetExcludedPathPrefixes("/scalar", "/public");
 
 ## 配置项速查表
 
-| 配置节点 | 选项 | 说明 |
-|:---------|:-----|:-----|
-| **Host** | `SetExcludedPathPrefixes` | 排除路径前缀 |
-| | `UseHostContextExtraction` | 上下文提取中间件 |
-| **Session** | `Expiration` | Session 有效期，默认 8h |
-| | `RefreshOnActivity` | 活跃时自动续期，默认 true |
-| | `SlidingExpiration` | 滑动过期窗口，默认 1h |
-| | `TokenSource` | Token 来源（Header/Cookie） |
-| **Authentication** | `ChallengeExpiration` | Challenge 有效期，默认 5min |
-| **Authorization** | `Policies` | 自定义策略注册 |
-| **AOP** | `EnableGlobalFilters` | 启用全局 Filter |
-| | `Filters` | 全局 Filter 列表 |
-| **GraphQL** | `EnablePlayground` | 启用 Playground |
-| | `MaxComplexity` | 查询复杂度上限 |
-| **REST** | `RoutePrefix` | 路由前缀 |
-| | `EnableOpenApi` | 自动生成 OpenAPI |
-| **Web** | `CorsOrigins` | 允许的 CORS 来源 |
-| **Data** | `UseFreeSqlEntityDAC` | FreeSql + 连接串模板 |
+| 配置节点 | 属性 / 方法 | 说明 |
+|:---------|:------------|:-----|
+| **DomainOptions** | `IsDevelopment` | 开发环境（DEBUG 编译配置或配置绑定） |
+| | `ConnectionString` / `ConfigDictionary` | 连接串 / 配置字典 |
+| | `Auth` | 认证选项 |
 | | `AutoMigrateDatabase` | 表结构同步门控：生产放行开关，默认 `false`（表结构由 DBA/CI 管理）；`true` 时仅 ORM 适配包声明生产安全的策略（如 EF Core Migrations）才执行 |
+| **WebSession** | `SessionKeyName` | 会话键名 / Cookie 名，默认 `TKW_SessionKey` |
+| | `ExpiredTimeSpan` / `MaxAge` | 会话有效期 / Cookie 有效期 |
+| | `HeaderName` / `QueryName` / `FormName` | 会话键来源参数名 |
+| | `AllowQuerySessionKey` / `AllowFormSessionKey` | Query/Form 来源开关，默认 `false` |
+| **HttpAuth** | `SetExcludedPathPrefixes(...)` | 整体替换排除路径前缀（框架生命线前缀强制追加） |
+| | `Enabled` / `ExcludedPathPrefixes` | 是否启用 HTTP 层认证 / 当前排除前缀集 |
+| **DomainWebOptions** | `UseHostContextExtraction<TMiddleware>()` | 上下文提取中间件（传中间件类型） |
+| | `UseWebExceptionMiddleware` / `DevRethrowUnknownExceptions` | 异常边界 / 开发期未知异常分流 |
+| **链上（UseApiService）** | `opt.UseGraphQL("/graphql")` / `opt.UseRest("/api")` | GraphQL / REST 端点与路由前缀 |
+| **链上（UseWebSession）** | `o.SessionKeyName` / `o.ExpiredTimeSpan` 等 | 会话策略（亦可经 `cfg.WebSession` 设置） |
+| **Data** | `UseFreeSqlEntityDAC(dataType, template)` | FreeSql + 连接串模板（仅两个重载） |
 | | `ConnectionStringTemplate` | 连接串模板（含 `{0}` 占位，分库模式租户替换） |
 
 ## 环境配置
 
-支持通过 `appsettings.json` 配置：
+支持通过 `appsettings.json` 的 `DomainOptions` 节配置（`ConfigWebAppDomain<...>("DomainOptions", cfg => ...)` 绑定）：
 
 ```json
 {
-  "TKWF": {
-    "Session": {
-      "Expiration": "08:00:00",
-      "RefreshOnActivity": true
+  "DomainOptions": {
+    "IsDevelopment": true,
+    "ConnectionString": "Host=localhost;Port=5432;Database=mydb;Username=postgres",
+    "AutoMigrateDatabase": false,
+    "WebSession": {
+      "SessionKeyName": "MyAppSession",
+      "ExpiredTimeSpan": "08:00:00",
+      "AllowQuerySessionKey": false
     },
-    "GraphQL": {
-      "EnablePlayground": true
+    "HttpAuth": {
+      "Enabled": true
     }
   }
 }

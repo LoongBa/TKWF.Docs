@@ -14,7 +14,7 @@ language: csharp
 public class OrderService(DomainUser<AppUserInfo> user)
     : DomainServiceBase<AppUserInfo>(user)
 {
-    [AuthorityFilter(Roles = "Admin")]
+    [RequireRoleFlag(RoleLogic.Any, "Admin")]
     [Transactional]
     public async Task<OrderDto> CreateAsync(string title)
     {

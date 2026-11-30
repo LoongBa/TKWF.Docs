@@ -83,11 +83,20 @@ description: 导航扩展使用指南：菜单项定义/贡献者、IMenuManager
 
 ### Step 1：启用导航扩展
 
-消费方引用 `TKWF.Ext.Navigation` 包（传递引用带入 Permissions）。扩展经 `[TKWFExtension("Navigation")]` 被 SG1 自动发现，三钩子自动接线——**无需手动 DI 注册**；但**启用必须白名单声明**（发现 ≠ 启用）：
+消费方引用 `TKWF.Ext.Navigation` 包（传递引用带入 Permissions）。扩展经 `[TKWFExtension("Navigation")]` 被 SG1 自动发现——**无需手动 DI 注册**；但**发现 ≠ 启用**：须声明白名单（**SG1b 编译期聚合**），**并在 `ConfigureExtensions` 内调用 `registry.Enable("Navigation")`**（运行期置 `IsEnabled=true`），三钩子才会接线：
 
 ```csharp
-// 消费方 AssemblyInfo / 初始化器所在程序集
+// 消费方 AssemblyInfo / 初始化器所在程序集：编译期白名单
 [assembly: TKWFEnabledExtension(typeof(NavigationExtensionInitializer<>))]
+```
+
+```csharp
+// 消费方领域初始化器：运行期启用（缺一不可）
+protected override void ConfigureExtensions(
+    ITkExtensionRegistry registry, IServiceCollection services)
+{
+    registry.Enable("Navigation");
+}
 ```
 
 ```xml
@@ -95,7 +104,7 @@ description: 导航扩展使用指南：菜单项定义/贡献者、IMenuManager
 <ProjectReference Include="..\Framework\Navigation\TKWF.Ext.Navigation.csproj" />
 ```
 
-扩展自动注册：`IMenuManager`（默认 `MenuManager<TUserInfo>`）+ `IMenuDefinitionRepository`。
+白名单 + 运行期 `Enable` 两条件满足后扩展自动注册：`IMenuManager`（默认 `MenuManager<TUserInfo>`）+ `IMenuDefinitionRepository`。
 
 ### Step 2：贡献菜单项
 

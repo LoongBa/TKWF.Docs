@@ -6,7 +6,7 @@ description: TKWF 前端 Mock 数据编写指南：三层文件架构、createMo
 # 如何编写 Mock 数据
 
 > 本文聚焦"数据怎么造"——与 [ts-client-mock 前端 Mock 测试](ts-client-mock.md)（"运行时怎么跑"）互为姊妹篇。
-> 设计依据：[G07D](https://github.com/LoongBa/TKW.Framework/blob/master/docs/G07D-RPC-前端客户端-ts-client-mock-使用指南.md) §3.3-3.6/3.15 · [SKILL.md](https://github.com/LoongBa/TKW.Framework/blob/master/docs/AC-Kit/skills/tkwf-tsclient-mock/SKILL.md) · [ADR09](https://github.com/LoongBa/TKW.Framework/blob/master/docs/02-迭代开发/ADR/ADR09-Mock数据基础设施架构.md)
+> 设计依据：[G07D](https://github.com/LoongBa/TKW.Framework/blob/master/docs/G07D-RPC-前端客户端-ts-client-mock-使用指南.md) §3.3-3.6/3.15 · [SKILL.md](https://github.com/LoongBa/TKW.Framework/blob/master/docs/AE-Kit/skills/tkwf-tsclient-mock/SKILL.md) · [ADR09](https://github.com/LoongBa/TKW.Framework/blob/master/docs/02-迭代开发/ADR/ADR09-Mock数据基础设施架构.md)
 
 ---
 
@@ -192,7 +192,9 @@ importDatasetSeed(json)            ← 或：C# Bogus 加载同一 spec 独立�
 | 路径 | 方式 | 说明 |
 |:--|:--|:--|
 | **转换** | TS `exportDatasetSeed` → JSON → C# `DacMigrator` 写 DB | 精确一致 |
-| **重新生成** | C# Bogus 加载同一 `MockDataSpec` 独立生成 | 同 seed 确定性 |
+| **重新生成** | C# Bogus 加载同一 `MockDataSpec` 独立生成 | 同 seed 确定性（**仅限双方交集策略**，见下方 caveat） |
+
+> ⚠️ **可移植性边界（[D07M](https://github.com/LoongBa/TKW.Framework/blob/master/docs/D07M-RPC-前端客户端-ts-client-mock-设计方案.md) §6）**：`computed` / `enum` 为 **TS 侧专属策略，不可移植到 C# 路径**。TS 侧支持 11 种策略（含 `computed`/`enum`），C# 侧（`_Domain.Testing/Mock`，ADR09/v4.9.44）仅支持 **10 种策略**（含 `weighted`，**无** `computed`/`enum`）。C# 加载含 `computed`/`enum` 的 spec 会**静默产出 null**——因此"C# Bogus 加载同一 spec 独立生成"对上述策略**不成立**。跨语言共享时请只用双方交集策略，或走「转换」路径（TS `exportDatasetSeed` → JSON → C# `DacMigrator`）。
 
 **TS 端**：
 ```typescript

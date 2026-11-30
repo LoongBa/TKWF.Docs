@@ -21,14 +21,13 @@
   "packages": [
     { "name": "TKWF.Domain", "category": "core", "description": "核心领域框架（含 DomainUser / SG 管线 / CQRS）" },
     { "name": "TKWF.Domain.Web", "category": "web", "description": "Web 项目集成" },
-    { "name": "TKWF.Domain.Blazor", "category": "web", "description": "Blazor 组件集成" },
+    { "name": "TKWF.Domain.Blazor.Server", "category": "web", "description": "Blazor Server 集成" },
     { "name": "TKWF.Domain.Maui", "category": "web", "description": "MAUI 移动端集成" },
     { "name": "TKWF.Domain.FreeSql", "category": "orm", "description": "FreeSql ORM 适配" },
-    { "name": "TKWF.Domain.ApiService.MinimalApi", "category": "api", "description": "REST Minimal API 端点生成" },
-    { "name": "TKWF.Domain.ApiService.HotChocolate", "category": "api", "description": "HotChocolate GraphQL 集成" },
-    { "name": "TKWF.Domain.ApiClient", "category": "client", "description": "强类型 RPC 客户端基础" },
-    { "name": "TKWF.Domain.ApiClient.Rest", "category": "client", "description": "REST 客户端" },
-    { "name": "TKWF.Domain.ApiClient.GraphQL", "category": "client", "description": "GraphQL 客户端" }
+    { "name": "TKWF.Domain.Api.MinimalApi", "category": "api", "description": "REST Minimal API 端点生成" },
+    { "name": "TKWF.Domain.Api.HotChocolate", "category": "api", "description": "HotChocolate GraphQL 集成" },
+    { "name": "TKWF.Domain.Api", "category": "client", "description": "强类型 RPC 客户端基座（含 GraphQL 传输，无独立 GraphQL 包）" },
+    { "name": "TKWF.Domain.Api.Rest", "category": "client", "description": "REST 客户端" }
   ],
   "links": [
     { "label": "NuGet 页面", "href": "https://www.nuget.org/packages/TKWF.Domain/", "type": "external" },

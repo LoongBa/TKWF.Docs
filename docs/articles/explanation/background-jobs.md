@@ -196,7 +196,7 @@ J --> G1[事件派发：非 AOP 路径立即派发]
 ### 作业内派发事件
 
 ```csharp
-[BackgroundJob("sync-inventory")]
+[BackgroundJob(DisplayName = "sync-inventory")]
 public class SyncInventoryJob : IBackgroundJob
 {
     private readonly ILocalEventBus _eventBus;

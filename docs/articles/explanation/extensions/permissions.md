@@ -94,7 +94,7 @@ description: 权限扩展使用指南：权限定义/贡献者、[RequirePermiss
 
 ### Step 1：启用权限扩展
 
-消费方引用 `TKWF.Ext.Permissions` 包。扩展经 `[TKWFExtension]` 被 SG1 编译期发现（生成能力清单）——**发现 ≠ 启用**：还须在消费方领域初始化器上声明白名单，三钩子才会接线（**ADR47 唯一启用通道**）：
+消费方引用 `TKWF.Ext.Permissions` 包。扩展经 `[TKWFExtension]` 被 SG1 编译期发现（生成能力清单）——**发现 ≠ 启用**：还须在消费方领域初始化器上声明白名单（**SG1b 编译期聚合**），并在 `ConfigureExtensions` 内调用 `registry.Enable("Permissions")`（运行期置 `IsEnabled=true`），三钩子才会接线（**ADR47 + v4.10.151 澄清**）：
 
 ```xml
 <!-- 消费方 .csproj -->
@@ -102,12 +102,20 @@ description: 权限扩展使用指南：权限定义/贡献者、[RequirePermiss
 ```
 
 ```csharp
-// 消费方领域初始化器：白名单声明
+// 消费方领域初始化器：白名单声明（编译期聚合）
 [TKWFEnabledExtension(typeof(PermissionExtensionInitializer<>))]
-public class XxxDomainInitializer : DomainHostInitializerBase<XxxUserInfo> { ... }
+public class XxxDomainInitializer : DomainHostInitializerBase<XxxUserInfo>
+{
+    // 运行期启用（缺一不可）
+    protected override void ConfigureExtensions(
+        ITkExtensionRegistry registry, IServiceCollection services)
+    {
+        registry.Enable("Permissions");
+    }
+}
 ```
 
-白名单声明后扩展自动注册：`IPermissionChecker`（默认 `PermissionChecker<TUserInfo>`）+ `IPermissionStore`（默认 `NoOpPermissionStore`）+ `IPermissionDefinitionRepository` + `PermissionFilterAttribute`（Tier-S）。
+白名单 + 运行期 `Enable` 两条件满足后扩展自动注册：`IPermissionChecker`（默认 `PermissionChecker<TUserInfo>`）+ `IPermissionStore`（默认 `NoOpPermissionStore`）+ `IPermissionDefinitionRepository` + `PermissionFilterAttribute`（Tier-S）。
 
 > ⚠️ **默认 store 是 NoOp（读恒拒绝）**：`PermissionExtensionInitializer` 以 `TryAddScoped<IPermissionStore, NoOpPermissionStore>()` 注册默认值——未接真实持久化时，所有 `[RequirePermission]` 都会 fail-closed 拒绝。真实持久化有两条路：
 > - **注册自定义 `IPermissionStore`**（推荐）：实现为继承 `DomainServiceBase` 的领域服务，内部经 `User.Use<PermissionGrantEntityDataService>()` 组合 DataService，用 `services.AddConstructibleService<IPermissionStore, MyDbPermissionStore>()` 注册（`TryAdd` 语义 → 消费方实现优先）。

@@ -4,14 +4,17 @@ description: Blazor 集成：在 Blazor Server/WASM 中使用 TKWF 领域框架
 ---
 # Blazor 集成
 
-`TKWF.Domain.Blazor` 让 Blazor Server / WASM 应用无缝集成 TKWF 领域框架。
+`TKWF.Domain.Blazor.Server` / `TKWF.Domain.Blazor.Wasm` 让 Blazor Server / WASM 应用无缝集成 TKWF 领域框架。
 
 ---
 
 ## 安装
 
 ```shell
-dotnet add package TKWF.Domain.Blazor
+dotnet add package TKWF.Domain.Blazor.Server   # Blazor Server 宿主
+# 或
+dotnet add package TKWF.Domain.Blazor.Wasm    # Blazor WASM 宿主
+# 扩展契约包（按需）：TKWF.Domain.Blazor.Abstractions
 ```
 
 ## 配置
@@ -21,8 +24,8 @@ dotnet add package TKWF.Domain.Blazor
 ```csharp
 // Program.cs
 builder.ConfigWebAppDomain<AppUserInfo, AppDomainInitializer>()
-    .UseBlazor()                           // Blazor 集成
-    .UseGraphQLApiService<AppUserInfo>()   // 或 UseRestApiService
+    .UseWebSession()                                  // Blazor Server 会话管线
+    .UseApiService(opt => opt.UseGraphQL("/graphql")) // 或 opt.UseRest("/api")
     .Build();
 ```
 
@@ -30,11 +33,14 @@ builder.ConfigWebAppDomain<AppUserInfo, AppDomainInitializer>()
 
 ```csharp
 // Program.cs
-builder.ConfigWebAssemblyDomain<AppUserInfo, AppDomainInitializer>()
-    .UseApiClient<AppUserInfo>(options =>
+var app = await builder.ConfigWasmClient<AppUserInfo>("https://api.example.com", options =>
     {
-        options.BaseUrl = "https://api.example.com";
-    });
+        options.IsDevelopment = builder.HostEnvironment.IsEnvironment("Development");
+    })
+    .UseApiClient(ApiClientType.GraphQL)
+    .BuildClient<AppUserInfo>();
+
+await app.RunAsync();
 ```
 
 ## 在组件中使用

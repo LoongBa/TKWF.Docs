@@ -20,6 +20,6 @@
   "codeExample": {
     "title": "开发者 + Agent 只写这一份",
     "language": "csharp",
-    "code": "[GenerateController]\npublic class OrderService(DomainUser<AppUserInfo> user)\n    : DomainServiceBase<AppUserInfo>(user)\n{\n    [AuthorityFilter(Roles = \"Admin\")]\n    [Transactional]\n    public async Task<Order> CreateAsync(string title) { ... }\n}\n\n// 编译期自动产出 5 份（开发者不用写，Agent 也不用写）：\n// → IOrderServiceController.g.cs         (契约接口)\n// → OrderServiceControllerDecorator.g.cs  (AOP 装饰器)\n// → OrderServiceResolver.g.cs            (GraphQL Resolver)\n// → OrderServiceEndpoints.g.cs           (REST 端点)\n// → OrderServiceClient.g.cs              (客户端代理)"
+    "code": "[GenerateController]\npublic class OrderService(DomainUser<AppUserInfo> user)\n    : DomainServiceBase<AppUserInfo>(user)\n{\n    [RequireRoleFlag(RoleLogic.Any, \"Admin\")]\n    [Transactional]\n    public async Task<Order> CreateAsync(string title) { ... }\n}\n\n// 编译期自动产出 5 份（开发者不用写，Agent 也不用写）：\n// → IOrderServiceController.g.cs         (契约接口)\n// → OrderServiceControllerDecorator.g.cs  (AOP 装饰器)\n// → OrderServiceResolver.g.cs            (GraphQL Resolver)\n// → OrderServiceEndpoints.g.cs           (REST 端点)\n// → OrderServiceClient.g.cs              (客户端代理)"
   }
 }

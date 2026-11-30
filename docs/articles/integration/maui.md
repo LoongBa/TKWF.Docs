@@ -17,15 +17,22 @@ dotnet add package TKWF.Domain.Maui
 ## 配置
 
 ```csharp
-// MauiProgram.cs（签名以源码/脚手架为准：泛型 + 节名 + Action<TOptions> 形态）
+// MauiProgram.cs（签名以源码为准：ConfigMauiAppDomain<TUserInfo, TInitializer, TOptions>(Action<TOptions>?)）
+builder.ConfigMauiAppDomain<AppUserInfo, AppDomainInitializer, DomainOptions>(cfg =>
+{
+    // IsDevelopment 由 DEBUG 编译配置自动锁定（MauiAppBuilderExtensions.cs:12-14）
+});
+
 var gql = new GraphQLClient("https://api.example.com");   // 协议选择器 ApiClientType.GraphQL
-builder.ConfigMauiDomain<AppUserInfo, AppDomainInitializer, DomainWebOptions>(
-        "DomainOptions", cfg => { })
-    .UseApiClient<AppUserInfo>(gql, options =>
-    {
-        // DomainClientOptions（无 BaseUrl/Transport 选项；协议经 ApiClientType）
-    })
-    .Build();
+builder.Services.UseApiClient<AppUserInfo>(gql, new DomainClientOptions
+{
+    IsDevelopment = true,
+    ApplicationName = "MyApp",
+    // DomainClientOptions：IsDevelopment / ApplicationName / WasmContextExtractorTypes
+    // 无 BaseUrl/Transport 选项；协议经 ApiClientType.GraphQL
+});
+
+var app = builder.Build();
 ```
 
 ## 离线场景

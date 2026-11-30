@@ -5,7 +5,7 @@
 **TKWF.Domain** 是一个面向 Agentic Engineering 的 .NET 10 领域自治框架，双核定位：
 
 - **人机协同**：人类定义业务意图（Service + 标注），AI 按 skill 编写实现，框架编译期生成管道代码
-- **架构降负**：7 Skills 分步引导 + 活文档替代源码阅读 + 编译期约束兜底，降低 Agent 上下文加载和推理复杂度
+- **架构降负**：15 Skills（AE-Kit）分步引导 + 活文档替代源码阅读 + 编译期约束兜底，降低 Agent 上下文加载和推理复杂度
 
 ## 核心概念
 
@@ -20,7 +20,7 @@
 
 ## Agentic Engineering 基础设施
 
-- **7 个框架级 Skills**：tkwf-design（设计）→ tkwf-business（业务规则）→ tkwf-entity（实体）→ tkwf-service（服务）→ tkwf-test（测试）→ tkwf-tsclient（前端）→ tkwf-tsclient-mock（Mock 数据）
+- **15 个框架级 Skills（AE-Kit）**：tkwf-specs（需求→切片）/ tkwf-design-principles（框架设计原则）/ tkwf-solution（解决方案）/ tkwf-business（业务规则）/ tkwf-entity（实体）/ tkwf-service（服务）/ tkwf-extension（扩展开发）/ tkwf-extension-ui + tkwf-use-extension-ui + tkwf-ui-split-back（扩展 UI）/ tkwf-use-extension（扩展接入）/ tkwf-test（测试）/ tkwf-tsclient（前端）/ tkwf-tsclient-mock（Mock 数据）/ tkwf-analytics-view（分析视图）
 - **增量路由**：TKWF_Rules.md 分类变更信号 → 加载匹配 skill → Business.md 门控
 - **活文档**：.TKWF/{Domain}/ 目录下 DOMAIN_MAP.md / DataService_API.md / Business.md，xCodeGen AfterBuild 自动生成
 - **ts-client**：@tkwf/tsclient（npm），TS 客户端 SDK，API 形态与 C# ApiClient 完全镜像

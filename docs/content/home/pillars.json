@@ -32,6 +32,6 @@
     "emoji": "📚",
     "title": "文档",
     "subtitle": "Agent 无需先验知识，按图索骥",
-    "description": "AI 无需了解框架约定，无需读大量源码。7 个框架级 Skills 分步引导 + Domain Map/Api 文档 + 阅读活文档替代源码 + TKWF_Rules.md 路由中枢——Agent 只加载当前域薄索引，无需理解全局架构。"
+    "description": "AI 无需了解框架约定，无需读大量源码。15 个框架级 Skills 分步引导 + Domain Map/Api 文档 + 阅读活文档替代源码 + TKWF_Rules.md 路由中枢——Agent 只加载当前域薄索引，无需理解全局架构。"
   }
 ]

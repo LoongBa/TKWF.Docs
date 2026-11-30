@@ -4,7 +4,7 @@ description: 在 Web/Blazor/MAUI/Testing 四种宿主集成形态间选型的决
 ---
 # 集成形态选型：Web / Blazor / MAUI / Testing
 
-> 源文档：[D05](https://github.com/LoongBa/TKW.Framework/blob/master/docs/D05-%E5%A4%9A%E5%BD%A2%E6%80%81%E5%AE%A2%E6%88%B7%E7%AB%AF%E9%9B%86%E6%88%90%E6%9E%B6%E6%9E%84.md) · [G05](https://github.com/LoongBa/TKW.Framework/blob/master/docs/G05-%E9%85%8D%E7%BD%AE%E9%A1%B9%E4%BD%93%E7%B3%BB%E4%BD%BF%E7%94%A8%E8%A7%84%E8%8C%83.md) · V4.9.10
+> 源文档：[D05](https://github.com/LoongBa/TKW.Framework/blob/master/docs/D05-%E5%AE%BF%E4%B8%BB%E9%9B%86%E6%88%90%E4%B8%8E%E9%85%8D%E7%BD%AEV2-Web-Blazor-MAUI-Testing.md) · [G05](https://github.com/LoongBa/TKW.Framework/blob/master/docs/G05-%E5%AE%BF%E4%B8%BB%E9%9B%86%E6%88%90%E4%B8%8E%E9%85%8D%E7%BD%AEV2%E6%8C%87%E5%8D%97.md) · V4.9.10
 
 ---
 

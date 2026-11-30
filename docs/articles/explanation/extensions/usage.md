@@ -132,7 +132,7 @@ TKWF 的能力按"框架介入程度"分为三层：
 
 ### 白名单声明（V4.9.85+ 必需）
 
-> **发现 ≠ 启用（V4.9.85 ADR46 起）**：只引用扩展包不会生效——扩展被 SG1 发现但 `IsEnabled` 默认 `false`，三钩子（`ConfigureServices`/`ConfigureFilters`/`InitializeAsync`）不执行。必须在领域初始化器上显式声明白名单：
+> **发现 ≠ 启用（V4.9.85 ADR46 起，v4.10.151 澄清）**：只引用扩展包不会生效——扩展被 SG1 发现但 `IsEnabled` 默认 `false`，三钩子（`ConfigureServices`/`ConfigureFilters`/`InitializeAsync`）不执行。必须同时满足两个条件：在领域初始化器上显式声明白名单（**SG1b 编译期聚合**），**并在 `ConfigureExtensions` 内调用 `registry.Enable(name)`**（运行期置 `IsEnabled=true`）：
 
 ```csharp
 using TKWF.Ext.Permissions;
@@ -148,9 +148,20 @@ public class MyDomainInitializer : DomainHostInitializerBase<MyUserInfo> { ... }
 public class MyDomainInitializer : DomainHostInitializerBase<MyUserInfo> { ... }
 ```
 
+白名单之外，运行期仍须在 `ConfigureExtensions` 中启用：
+
+```csharp
+protected override void ConfigureExtensions(
+    ITkExtensionRegistry registry, IServiceCollection services)
+{
+    registry.Enable("Permissions");
+    registry.Enable("Identity");
+}
+```
+
 `typeof(XxxExtensionInitializer<>)` 用**开放泛型**——SG1 从 `ContainingAssembly.Name` 推导扩展程序集名，运行时由框架填充具体的 `TUserInfo`。声明后扩展的能力清单（`GeneratedControllerCatalog`）被聚合进领域权威注册，三钩子才真正接线。
 
-> 只引用扩展包但未声明白名单：扩展的 DI 注册、过滤器、种子数据都不会生效。这是编译期门控（ADR47 `TKWF0021`/ADR50 `TKWF0032`；旧 `TKWF0020` 已被 ADR47 取代退役），非运行时配置。
+> 只引用扩展包但未声明白名单：扩展的 DI 注册、过滤器、种子数据都不会生效。白名单是编译期门控（ADR47 `TKWF0021`/ADR50 `TKWF0032`；旧 `TKWF0020` 已被 ADR47 取代退役）；即便声明了白名单，运行期仍须 `registry.Enable(name)`——三钩子只遍历 `EnabledDescriptors()`。
 
 ### Web 扩展装配（IWebExtension，v4.10.45+ / F13 v4.10.82）
 
@@ -201,7 +212,7 @@ public class MyHostInitializer : DomainHostInitializerBase<MyUserInfo>
 }
 ```
 
-> **V4.9.85 后 `ITkExtensionContainer` 语义变化**：扩展实例化已编译期化（ADR48 D4，SG 生成 `CreateInstances()`，零 `Activator.CreateInstance` 反射），`ITkExtensionContainer`/`ITkExtensionRegistry` 退化为"SG 生成集合的查询视图"。旧 `ConfigureExtensions(registry)` 按需启停降级为防御性覆盖——正常启用路径走 `[TKWFEnabledExtension]` 白名单。
+> **V4.9.85 后 `ITkExtensionContainer` 语义变化**：扩展实例化已编译期化（ADR48 D4，SG 生成 `CreateInstances()`，零 `Activator.CreateInstance` 反射），`ITkExtensionContainer`/`ITkExtensionRegistry` 是"SG 生成集合的查询视图 + 运行期启停入口"。启用需两个条件：`[TKWFEnabledExtension]` 白名单（SG1b 编译期聚合）**和**在 `ConfigureExtensions` 内 `registry.Enable(name)`（运行期置 `IsEnabled=true`，三钩子只遍历 `EnabledDescriptors()`）。
 
 ### 命名规范
 

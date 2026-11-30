@@ -228,18 +228,23 @@ public interface ITkExtensionContainer
 }
 ```
 
-### ITkExtensionRegistry（⚠️ 已降级，非启停通道）
+### ITkExtensionRegistry（运行时启停通道）
 
-旧版 `ITkExtensionRegistry.Enable/Disable/Configure` 曾作为运行时启停入口——**已降级为防御性覆盖**（三钩子仍由编译期发现 + 白名单决定）。
+`ITkExtensionRegistry.Enable/Disable/Configure` 是运行期启停入口：描述符 `IsEnabled` 默认 `false`，三钩子只遍历 `EnabledDescriptors()`（`IsEnabled=true`）。
 
-> **唯一启用通道（ADR47）**：消费方初始化器 `[assembly: TKWFEnabledExtension(typeof(XxxExtensionInitializer<>))]` 白名单声明（可多个）；发现 ≠ 启用。运行时 registry 启停**不改变**白名单门控结果。
+> **启用需两个条件（v4.10.151 澄清）**：① 消费方初始化器的 `[assembly: TKWFEnabledExtension(typeof(XxxExtensionInitializer<>))]` 白名单——这只是 **SG1b 编译期聚合**（权威注册 / 能力清单），不是运行时开关；② 运行期在 `ConfigureExtensions` 内调用 `registry.Enable(name)` 置 `IsEnabled=true`。发现 ≠ 启用，白名单 ≠ 运行期启用。
 
 ```csharp
-// 消费方合法做法（启用靠白名单，不靠此处）：
+// ① 编译期白名单（SG1b 聚合）
 // [assembly: TKWFEnabledExtension(typeof(PermissionExtensionInitializer<>))]
-```
 
-> 旧 `ConfigureExtensions(registry)` 写法仅保留为兼容钩子，新代码不应依赖其启停语义（见 `docs/AE-Kit/skills/tkwf-design-principles/references/guides/迭代与发布纪律.md`）。
+// ② 运行期启用（DomainHostInitializerBase<AppUserInfo> 派生类）
+protected override void ConfigureExtensions(
+    ITkExtensionRegistry registry, IServiceCollection services)
+{
+    registry.Enable("Permissions");
+}
+```
 
 ---
 

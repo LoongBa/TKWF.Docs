@@ -4,7 +4,7 @@ description: 30 分钟实战教程：为 Todo 应用添加 Challenge-Response �
 ---
 # 30 分钟实战：认证授权
 
-> 源文档：[D02](https://github.com/LoongBa/TKW.Framework/blob/master/docs/D02-%E5%A4%9A%E5%BD%A2%E6%80%81%E5%AE%A2%E6%88%B7%E7%AB%AF%E8%AE%A4%E8%AF%81%E6%9E%B6%E6%9E%84.md) · [G04](https://github.com/LoongBa/TKW.Framework/blob/master/docs/G04-AOP%E6%8B%A6%E6%88%AA%E5%99%A8%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.md) · V4.9.25
+> 源文档：[D02](https://github.com/LoongBa/TKW.Framework/blob/master/docs/D02-%E5%A4%9A%E5%BD%A2%E6%80%81%E5%AE%A2%E6%88%B7%E7%AB%AF%E8%AE%A4%E8%AF%81%E6%9E%B6%E6%9E%84.md) · [G04](https://github.com/LoongBa/TKW.Framework/blob/master/docs/G04-AOP%E6%8B%A6%E6%88%AA%E5%99%A8%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.md) · V4.10.156
 
 ---
 
@@ -19,8 +19,8 @@ description: 30 分钟实战教程：为 Todo 应用添加 Challenge-Response �
 TKWF 的用户实体必须实现 `IUserInfo`，框架通过 `DomainUser<TUserInfo>` 管理认证上下文。
 
 ```csharp
-using TKW.Framework.Domain.Entities;
-using TKW.Framework.Domain.Authentication;
+using TKW.Framework.Domain.Interfaces;
+using TKW.Framework.Domain;
 using TKW.Framework.Enumerations;
 
 public class DmpUserInfo : IUserInfo
@@ -46,7 +46,7 @@ public class DmpUserInfo : IUserInfo
 `DomainUserHelperBase<TUserInfo>` 是所有认证形态共享的钩子体系。业务层只需 override 所需的认证方式：
 
 ```csharp
-using TKW.Framework.Domain.Authentication;
+using TKW.Framework.Domain;
 
 public class DmpUserHelper : DomainUserHelperBase<DmpUserInfo>
 {
@@ -133,7 +133,7 @@ public class TodoController : DomainControllerBase<DmpUserInfo>
     [AllowAnonymousFlag]  // 跳过权限检查
     public async Task PingAsync() => await Task.CompletedTask;
 
-    [RequireRoleFlag("Admin", Match = MultiRoleMatch.Any)]  // 需要 Admin 角色
+    [RequireRoleFlag(RoleLogic.Any, "Admin")]  // 需要 Admin 角色
     public async Task DeleteAllAsync() { /* ... */ }
 }
 ```
@@ -144,8 +144,8 @@ public class TodoController : DomainControllerBase<DmpUserInfo>
 |:--|:--|
 | `[AllowAnonymousFlag]` | 跳过认证检查 |
 | `[RequireRoleFlag("Admin")]` | 需要 Admin 角色 |
-| `[RequireRoleFlag("Admin", "Manager", Match = MultiRoleMatch.All)]` | 需要全部角色 |
-| `[RequireRoleFlag("Admin", "Manager", Match = MultiRoleMatch.Any)]` | 任一角色即可 |
+| `[RequireRoleFlag(RoleLogic.All, "Admin", "Manager")]` | 需要全部角色 |
+| `[RequireRoleFlag(RoleLogic.Any, "Admin", "Manager")]` | 任一角色即可 |
 
 **错误处理**：
 - 未认证 → `AuthenticationException` → HTTP 401

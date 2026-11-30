@@ -435,7 +435,8 @@ const logs = definePaymentLog.makeN(5);
 ### 12. HTTP mock server
 
 ```typescript
-import { MockHttpServer, MockTransport } from "@tkwf/tsclient-mock";
+import { MockTransport } from "@tkwf/tsclient-mock";
+import { MockHttpServer } from "@tkwf/tsclient-mock/server";  // Node 专用子路径（依赖 node:http）
 
 const transport = new MockTransport(handlers);
 const server = new MockHttpServer({ transport, port: 0, cors: true, auth: true });

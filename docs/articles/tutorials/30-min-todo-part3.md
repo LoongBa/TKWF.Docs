@@ -4,7 +4,7 @@ description: 30 分钟实战教程：将 Todo 服务通过 GraphQL/REST/RPC 三�
 ---
 # 30 分钟实战：多协议暴露 + 客户端
 
-> 源文档：[D07](https://github.com/LoongBa/TKW.Framework/blob/master/docs/D07-%E4%B8%89%E5%B1%82SG-%E5%8E%9F%E5%88%99%E5%92%8C%E8%AE%BE%E8%AE%A1%E6%96%B9%E6%A1%88.md) · [D07A](https://github.com/LoongBa/TKW.Framework/blob/master/docs/D07A-RPC-%E8%BF%9C%E7%A8%8B%E8%BF%87%E7%A8%8B%E8%B0%83%E7%94%A8-%E8%AE%BE%E8%AE%A1%E6%96%B9%E6%A1%88V2.md) · [G07A](https://github.com/LoongBa/TKW.Framework/blob/master/docs/G07A-RPC-%E8%BF%9C%E7%A8%8B%E8%BF%87%E7%A8%8B%E8%B0%83%E7%94%A8-WebApi%E6%9C%8D%E5%8A%A1%E7%AB%AF%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.md) · V4.9.41
+> 源文档：[D07](https://github.com/LoongBa/TKW.Framework/blob/master/docs/D07-%E4%B8%89%E5%B1%82SG-%E5%8E%9F%E5%88%99%E5%92%8C%E8%AE%BE%E8%AE%A1%E6%96%B9%E6%A1%88.md) · [D07A](https://github.com/LoongBa/TKW.Framework/blob/master/docs/D07A-RPC-%E8%BF%9C%E7%A8%8B%E8%BF%87%E7%A8%8B%E8%B0%83%E7%94%A8-%E8%AE%BE%E8%AE%A1%E6%96%B9%E6%A1%88V2.md) · [G07A](https://github.com/LoongBa/TKW.Framework/blob/master/docs/G07A-RPC-%E8%BF%9C%E7%A8%8B%E8%BF%87%E7%A8%8B%E8%B0%83%E7%94%A8-WebApi%E6%9C%8D%E5%8A%A1%E7%AB%AF%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.md) · V4.10.156
 
 ---
 
@@ -19,8 +19,8 @@ description: 30 分钟实战教程：将 Todo 服务通过 GraphQL/REST/RPC 三�
 TKWF 的三层 SG 管线会自动为服务接口生成 Controller / GraphQL Resolver / REST 端点。你只需声明接口：
 
 ```csharp
-using TKW.Framework.Domain.DataServices;
-using TKW.Framework.Domain.DataServices.Base;
+using TKW.Framework.Domain;
+using TKW.Framework.Domain.Interfaces;
 
 // B 路径：无需手写契约接口——SG1b 自动生成 I{ServiceName}Controller.g.cs
 // （含 Service 全部公开方法；不存在 IDomainServiceContract 基接口，勿继承虚构类型）
@@ -106,7 +106,7 @@ public class TodoListPage
 
 ### 前端 TypeScript 客户端
 
-> ⚠️ **待核对**：以下 `DomainHostClient` / `client.use('ITodoService')` 形态**并非** `@tkwf/tsclient` 现行导出（基于虚构/过时 API，勿直接照抄）。现行门面形态为 `Tkwf.configure(...)` → `Tkwf.User.Use<TService>()` / `Tkwf.Query<TEntity>()`，具体导出以 `@tkwf/tsclient` 实际版本为准。
+> ⚠️ **待核对**：以下 `new DomainHostClient(...)` / `client.use(...)` 形态**并非** `@tkwf/tsclient` 现行用法（基于过时 API，勿直接照抄）。`DomainHostClient` 仍是现行导出（见 G07C），入口为 `DomainHostClient.init(...)`；或走 `Tkwf.configure(...)` → `Tkwf.User.Use<TService>()` / `Tkwf.Query<TEntity>()`，具体导出以 `@tkwf/tsclient` 实际版本为准。
 
 ```typescript
 import { DomainHostClient } from '@tkwf/tsclient';

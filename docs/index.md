@@ -82,7 +82,7 @@ graph LR
 public class OrderService(DomainUser<AppUserInfo> user)
     : DomainServiceBase<AppUserInfo>(user)
 {
-    [AuthorityFilter(Roles = "Admin")]
+    [RequireRoleFlag(RoleLogic.Any, "Admin")]
     [Transactional]
     public async Task<Order> CreateAsync(string title) { ... }
 }
@@ -227,7 +227,7 @@ var count = await ds.Query.CountAsync();                  // 计数
 public class OrderService(DomainUser<AppUserInfo> user)
     : DomainServiceBase<AppUserInfo>(user)
 {
-    [AuthorityFilter(Roles = "Admin")]   // ← 声明式权限
+    [RequireRoleFlag(RoleLogic.Any, "Admin")]   // ← 声明式权限
     [Transactional]                       // ← 声明式事务
     public async Task<OrderDto> CreateAsync(string title)
     {

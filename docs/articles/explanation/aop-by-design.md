@@ -4,7 +4,7 @@ description: 深度理解 TKWF 为什么选择编译期 Source Generator 而非�
 ---
 # AOP 为什么编译期生成
 
-> 源文档：[D04](https://github.com/LoongBa/TKW.Framework/blob/master/docs/D03-AOP%E6%8B%A6%E6%88%AA%E4%B8%8E%E4%BA%8B%E5%8A%A1%E4%B8%8E%E9%AA%8C%E8%AF%81.md) · V4.9.9
+> 源文档：[D03](https://github.com/LoongBa/TKW.Framework/blob/master/docs/D03-AOP%E6%8B%A6%E6%88%AA%E4%B8%8E%E4%BA%8B%E5%8A%A1%E4%B8%8E%E9%AA%8C%E8%AF%81.md) · V4.9.9
 
 ---
 

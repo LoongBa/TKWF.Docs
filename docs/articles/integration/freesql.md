@@ -18,26 +18,26 @@ dotnet add package TKWF.Domain.FreeSql
 
 ```csharp
 // Program.cs
-builder.ConfigWebAppDomain<AppUserInfo, AppDomainInitializer>(options =>
+builder.ConfigWebAppDomain<AppUserInfo, AppDomainInitializer>(cfg =>
 {
-    options.Data.UseFreeSql(fsql =>
-    {
-        fsql.ConnectionString = "Data Source=localhost;Database=tkf;...";
-        fsql.Provider = FreeSqlProvider.SqlServer;
-        fsql.AutoSyncStructure = true;   // 自动同步表结构
-    });
+    // 有效重载仅 (connectionStringTemplate) 或 (FreeSql.DataType, connectionStringTemplate)
+    cfg.UseFreeSqlEntityDAC(
+        FreeSql.DataType.SqlServer,
+        "Data Source=localhost;Database=tkf;...");
 });
+
+// 表结构同步由 DomainOptions.AutoMigrateDatabase / 启动期 SyncTables 门控，不是本重载的参数。
 ```
 
 ## 支持的数据库
 
-| 数据库 | FreeSqlProvider |
-|:-------|:----------------|
-| SQL Server | `FreeSqlProvider.SqlServer` |
-| PostgreSQL | `FreeSqlProvider.PostgreSQL` |
-| MySQL | `FreeSqlProvider.MySql` |
-| SQLite | `FreeSqlProvider.Sqlite` |
-| Oracle | `FreeSqlProvider.Oracle` |
+| 数据库 | `FreeSql.DataType` |
+|:-------|:------------------|
+| SQL Server | `FreeSql.DataType.SqlServer` |
+| PostgreSQL | `FreeSql.DataType.PostgreSQL` |
+| MySQL | `FreeSql.DataType.MySql` |
+| SQLite | `FreeSql.DataType.Sqlite` |
+| Oracle | `FreeSql.DataType.Oracle` |
 
 ## 仓储模式
 
@@ -46,13 +46,12 @@ builder.ConfigWebAppDomain<AppUserInfo, AppDomainInitializer>(options =>
 public class TodoService(DomainUser<AppUserInfo> user)
     : DomainServiceBase<AppUserInfo>(user)
 {
-    // FreeSql 仓储通过 Repository 属性访问
+    // 框架无 Repository 构件——数据访问统一经 SG 生成的 DataService（User.Use<T>()）
     public async Task<List<Todo>> GetTodosAsync()
     {
-        return await Repository
-            .Where(t => t.UserId == User.UserId)
-            .OrderByDescending(t => t.CreatedAt)
-            .ToListAsync();
+        return await User.Use<TodoDataService>().SelectAsync(
+            t => t.UserId == User.UserId,
+            orderBy: q => q.OrderByDescending(t => t.CreatedAt));
     }
 }
 ```
@@ -65,9 +64,12 @@ public class TodoService(DomainUser<AppUserInfo> user)
 [Transactional]
 public async Task TransferAsync(long fromId, long toId, decimal amount)
 {
-    // 任一失败自动回滚
-    await Repository.UpdateAsync(new Account(fromId) { Balance -= amount });
-    await Repository.UpdateAsync(new Account(toId) { Balance += amount });
+    // 任一失败自动回滚；框架无 Repository 构件——经 SG 生成的 DataService 公开 API 读写
+    var accounts = User.Use<AccountDataService>();
+    var fromBalance = (await accounts.SelectAsync(a => a.Id == fromId)).First().Balance;
+    var toBalance = (await accounts.SelectAsync(a => a.Id == toId)).First().Balance;
+    await accounts.UpdateAsync(fromId, new AccountUpdateDto { Balance = fromBalance - amount });
+    await accounts.UpdateAsync(toId, new AccountUpdateDto { Balance = toBalance + amount });
 }
 ```
 

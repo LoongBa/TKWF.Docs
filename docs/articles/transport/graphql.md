@@ -14,7 +14,7 @@ description: GraphQL 传输：基于 HotChocolate 16 的 GraphQL 端点配置与
 ```csharp
 builder.ConfigWebAppDomain<AppUserInfo, AppDomainInitializer>()
     .UseWebSession()
-    .UseGraphQLApiService<AppUserInfo>()   // ← 自动注册 GraphQL
+    .UseApiService(opt => opt.UseGraphQL("/graphql"))   // ← 自动注册 GraphQL
     .Build();
 ```
 
@@ -29,7 +29,7 @@ public class TodoService(DomainUser<AppUserInfo> user)
 {
     public async Task<List<Todo>> GetTodosAsync()
     {
-        return await Repository.SelectAsync();
+        return await User.Use<TodoDataService>().SelectAsync();
     }
 
     public async Task<Todo> CreateTodoAsync(string title, string content)
@@ -65,16 +65,20 @@ public class TodoController<TUserInfo> : ControllerBase<TUserInfo>
 
 ## 自定义 GraphQL 配置
 
+GraphQL 通过 `UseApiService` 的 lambda 配置（无独立配置选项类型）：
+
 ```csharp
-builder.ConfigWebAppDomain<AppUserInfo, AppDomainInitializer>(options =>
-{
-    options.GraphQL = new GraphQLOptions
+builder.ConfigWebAppDomain<AppUserInfo, AppDomainInitializer>()
+    .UseWebSession()
+    .UseApiService(opt =>
     {
-        EnablePlayground = true,           // 启用 GraphQL Playground
-        MaxComplexity = 100,               // 查询复杂度限制
-        EnablePersistedQueries = false,    // 持久化查询
-    };
-});
+        opt.UseGraphQL("/graphql", gql =>
+        {
+            // 在此配置 HotChocolate Schema（如 gql.ConfigureSchema(...)）
+        });
+        opt.UseRest("/api");
+    })
+    .Build();
 ```
 
 ## 注意事项

@@ -4,7 +4,7 @@ description: 30 分钟实战教程：构建 Todo 领域服务与数据层，从 
 ---
 # 30 分钟实战：领域服务 + 数据层
 
-> 源文档：[D06](https://github.com/LoongBa/TKW.Framework/blob/master/docs/D06-%E9%A2%86%E5%9F%9F%E6%95%B0%E6%8D%AE%E6%9C%8D%E5%8A%A1%E4%B8%8E%E6%95%B0%E6%8D%AE%E5%AD%98%E5%8F%96%E8%AE%BE%E8%AE%A1.md) · [G06](https://github.com/LoongBa/TKW.Framework/blob/master/docs/G06-%E9%A2%86%E5%9F%9F%E6%95%B0%E6%8D%AE%E6%9C%8D%E5%8A%A1%E4%B8%8E%E6%95%B0%E6%8D%AE%E5%AD%98%E5%8F%96%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.md) · V4.9.59
+> 源文档：[D06](https://github.com/LoongBa/TKW.Framework/blob/master/docs/D06-%E9%A2%86%E5%9F%9F%E6%95%B0%E6%8D%AE%E6%9C%8D%E5%8A%A1%E4%B8%8E%E6%95%B0%E6%8D%AE%E5%AD%98%E5%8F%96%E8%AE%BE%E8%AE%A1.md) · [G06](https://github.com/LoongBa/TKW.Framework/blob/master/docs/G06-%E9%A2%86%E5%9F%9F%E6%95%B0%E6%8D%AE%E6%9C%8D%E5%8A%A1%E4%B8%8E%E6%95%B0%E6%8D%AE%E5%AD%98%E5%8F%96%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.md) · V4.10.156
 
 ---
 
@@ -19,7 +19,7 @@ description: 30 分钟实战教程：构建 Todo 领域服务与数据层，从 
 Entity 是领域的核心数据单元。TKWF 要求 Entity 继承 `IDomainEntity`，框架通过源码生成器（SG1）自动提取元数据。
 
 ```csharp
-using TKW.Framework.Domain.Entities;
+using TKW.Framework.Domain.Interfaces;
 
 public class TodoItem : IDomainEntity
 {
@@ -43,8 +43,8 @@ public class TodoItem : IDomainEntity
 DataService 是领域服务的核心——它封装 Entity 的 CRUD 操作，通过 `IEntityDAC<TEntity>` 接口访问数据库，**零 ORM 引用**。
 
 ```csharp
-using TKW.Framework.Domain.DataServices;
-using TKW.Framework.Domain.DataServices.Base;
+using TKW.Framework.Domain;
+using TKW.Framework.Domain.Interfaces;
 
 public class TodoDataService 
     : DomainDataServiceBase<TodoItem, TodoItemDto>

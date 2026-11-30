@@ -221,7 +221,8 @@ filters.AddTenantFilter();   // 平台表不过滤；租户表叠加行级过滤
 `ExecuteInTenantAsync` / `ExecuteWithoutTenantAsync` **仅限 SystemActor**（普通用户调用抛 `UnauthorizedAccessException`）：
 
 ```csharp
-await using (user.BeginSystemScope())
+// 系统作用域入口在 DomainHost 上（无同步 BeginSystemScope() 重载）
+await using var sysScope = await DomainHost<TAppUserInfo>.Root!.BeginSystemScopeAsync();
 {
     await user.ExecuteInTenantAsync(tenantIdA, async () =>
     {

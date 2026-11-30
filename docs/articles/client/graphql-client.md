@@ -4,7 +4,7 @@ description: GraphQL 客户端：GraphQL 客户端配置与查询
 ---
 # GraphQL 客户端
 
-`TKWF.Domain.ApiClient` 提供基于 GraphQL 的 RPC 客户端实现（GraphQL 传输含于基座包，无独立 `TKWF.Domain.ApiClient.GraphQL` 包）。
+`TKWF.Domain.Api` 提供基于 GraphQL 的 RPC 客户端实现（GraphQL 传输含于基座包，无独立 GraphQL 传输包）。
 
 ---
 
@@ -12,7 +12,7 @@ description: GraphQL 客户端：GraphQL 客户端配置与查询
 
 ```shell
 # GraphQL 传输在基座包内，无需单独安装 GraphQL 包
-dotnet add package TKWF.Domain.ApiClient
+dotnet add package TKWF.Domain.Api
 ```
 
 ## 配置

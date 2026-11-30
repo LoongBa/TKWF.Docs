@@ -91,7 +91,7 @@ description: 以业界 10 维准则评估 TKWF / ABP / Axon 三框架的 Agentic
 ### 维度 4：上下文窗口友好 — 5/5
 
 - 活文档替代源码阅读（`.TKWF/{Domain}/` 目录，xCodeGen AfterBuild 自动生成）
-- 禁止读生成代码（5 个核心 skill 均含 MUST NOT DO）
+- 禁止读生成代码（AE-Kit 全体 skill 的通用使用约定）
 - Business.md 门控（防止"边写边想"）
 - 三端统一 `User.Query<T>()` 入口减少上下文切换
 
@@ -104,8 +104,8 @@ description: 以业界 10 维准则评估 TKWF / ABP / Axon 三框架的 Agentic
 
 ### 维度 6：LLM 上下文面 — 5/5
 
-- llms.txt（87 行，框架全貌 → API 速查 → 文档链接）
-- 7 个 SKILL.md（每个自带参考文档）
+- llms.txt（框架全貌 → API 速查 → 文档链接）
+- 15 个 SKILL.md（每个自带参考文档）
 - AE-Kit references（自包含速查内联至各 skill）
 - 活文档自动同步 + prebuild.ps1 自动版本同步
 
@@ -117,7 +117,7 @@ description: 以业界 10 维准则评估 TKWF / ABP / Axon 三框架的 Agentic
 
 ### 维度 8：入口点可发现性 — 5/5
 
-- TKWF_Rules.md 路由中枢（94 行，分类变更信号 → 加载匹配 skill）
+- `.TKWF/TKWF-Rules.md` 路由中枢（new-solution 生成的种子文件；分类变更信号 → 按 AE-Kit skill 触发规则加载匹配 skill）
 - Business.md 门控（`tkwf-service` Step 0 检查）
 - llms.txt（AI 入口） + AE-Kit README（人类入口）
 - 每个 skill 有明确 MUST / MUST NOT
@@ -202,7 +202,7 @@ API 表面同构：三端 `Query<T>().Where().OrderBy().Page().ToPageAsync()` �
 
 ### TKWF.Framework — "为 Agentic Engineering 原生设计"
 
-**总分 50/50**。10 维全部满分。核心强项：编译期 SG + DI-free 领域层 + 框架级 CQRS + 7 Skills + 三端统一查询 API + 两道防线。
+**总分 50/50**。10 维全部满分。核心强项：编译期 SG + DI-free 领域层 + 框架级 CQRS + 15 Skills（AE-Kit）+ 三端统一查询 API + 两道防线。
 
 ---
 

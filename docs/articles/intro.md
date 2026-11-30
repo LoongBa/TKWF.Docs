@@ -185,10 +185,11 @@ const list = await Tkwf.User.Query<Order>()
 权限控制不需要手写 `if`，一个标注搞定：
 
 ```csharp
+// 权限过滤器全局注册一次：AddGlobalFilter(new AuthorityFilterAttribute<AppUserInfo>())
 [GenerateController]
 public class ReportService(DomainUser<AppUserInfo> user) : DomainServiceBase<AppUserInfo>(user)
 {
-    [AuthorityFilter(Roles = "Admin")]           // ← 声明式权限
+    [RequireRoleFlag(RoleLogic.Any, "Admin")]     // ← 声明式权限（角色标记）
     [Transactional]                               // ← 声明式事务
     public async Task<Report> GenerateReportAsync() { ... }
 }
@@ -210,7 +211,7 @@ TKWF 的架构约束让 AI 生成代码**结构性可靠**：
 - **编译期约束** — SG 在编译时验证所有结构性契约（诊断码体系 131 项属性，含 Error/Warning 分级；以 D18A 总表为准），不合规直接报错
 - **两道防线** — 编译器拦截结构性错误（接口/返回类型/命名/架构边界）；运行时拦截行为错误（授权/验证/事务）
 - **粒度细分** — 元数据管线分五生成器（SG1a/SG1b/SG2a/SG2b/SG3），每层职责单一，Agent 无需理解全局架构
-- **12 个框架级 Skills** — 设计→实体→业务→测试→前端→Mock + 扩展/分析/AI，Agent 按 skill 分步完成开发
+- **15 个框架级 Skills（AE-Kit）** — 设计→实体→业务→服务→测试→前端→UI→发布，Agent 按 skill 分步完成开发
 - **活文档替代源码** — Agent 读 `.TKWF/{Domain}/` 薄索引（DOMAIN_MAP / DataService_API / Business.md），不读 500+ 行生成代码
 
 ```

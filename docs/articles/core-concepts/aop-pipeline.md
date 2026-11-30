@@ -21,7 +21,7 @@ TKWF 的 AOP（面向切面编程）在编译期通过 Source Generator 生成�
 public class OrderService(DomainUser<AppUserInfo> user)
     : DomainServiceBase<AppUserInfo>(user)
 {
-    [AuthorityFilter(Roles = "Admin")]
+    [RequireRoleFlag(RoleLogic.Any, "Admin")]
     public async Task<Order> CreateAsync(OrderInput input) { ... }
 }
 
@@ -74,11 +74,11 @@ User.Use<MyService>()     → 直接调用 → 无拦截（类路径，域内调
 
 ```csharp
 // 基于角色
-[AuthorityFilter(Roles = "Admin")]
+[RequireRoleFlag(RoleLogic.Any, "Admin")]
 public async Task<Report> GenerateReportAsync() { ... }
 
-// 基于策略
-[AuthorityFilter(Policy = "MustBeManager")]
+// 多角色组（需同时满足）
+[RequireRoleFlag(RoleLogic.All, "Manager", "Finance")]
 public async Task ApproveAsync(long id) { ... }
 ```
 
@@ -142,7 +142,7 @@ builder.ConfigWebAppDomain<AppUserInfo, AppDomainInitializer, DomainWebOptions>(
 
 ```csharp
 // AI 只需要加标注，不需要写拦截逻辑
-[AuthorityFilter(Roles = "Admin")]
+[RequireRoleFlag(RoleLogic.Any, "Admin")]
 [Transactional]
 public async Task<Order> CreateOrderAsync(OrderInput input)
 {

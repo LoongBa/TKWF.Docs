@@ -4,14 +4,14 @@ description: ApiClient 核心：RPC 客户端核心机制与使用
 ---
 # ApiClient 核心
 
-`TKWF.Domain.ApiClient` 提供强类型的 RPC 客户端基础设施。
+`TKWF.Domain.Api` 提供强类型的 RPC 客户端基础设施。
 
 ---
 
 ## 安装
 
 ```shell
-dotnet add package TKWF.Domain.ApiClient
+dotnet add package TKWF.Domain.Api
 ```
 
 ## 客户端生成

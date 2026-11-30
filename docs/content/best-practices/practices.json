@@ -12,7 +12,7 @@
         {
           "title": "声明式标注权限与事务",
           "description": "AuthorityFilter + Transactional 编译期生成装饰器——零运行时反射，行为在编译期确定。",
-          "code": "[AuthorityFilter(Roles = \"Admin\")]   // 声明式权限\n[Transactional]                        // 声明式事务\npublic async Task<OrderDto> CreateAsync(string title) { ... }"
+          "code": "[RequireRoleFlag(RoleLogic.Any, \"Admin\")]   // 声明式权限（全局注册 AuthorityFilterAttribute<T>）\n[Transactional]                                          // 声明式事务\npublic async Task<OrderDto> CreateAsync(string title) { ... }"
         },
         {
           "title": "查询统计用 VEntity（读写分离）",

@@ -28,16 +28,19 @@ dotnet add package TKWF.Domain.Api
 dotnet add package TKWF.Domain.Api.Rest
 ```
 
-> **注**：不存在 `TKWF.Domain.ApiClient.GraphQL` 包——GraphQL 能力含于基座包 `TKWF.Domain.Api`（csproj 项目名 `ApiClient`，发布包名 `TKWF.Domain.Api`）。
+> **注**：不存在独立的 GraphQL 传输包——GraphQL 能力含于基座包 `TKWF.Domain.Api`（csproj 项目名 `ApiClient`，发布包名 `TKWF.Domain.Api`）。
 
 ## 配置客户端
 
 ```csharp
 // 客户端 Program.cs —— 真实入口 UseApiClient（签名以源码为准）
 var gql = new GraphQLClient("https://api.example.com");   // 或 RestClient
-builder.Services.UseApiClient<AppUserInfo>(gql, options =>
+builder.Services.UseApiClient<AppUserInfo>(gql, new DomainClientOptions
 {
-    // DomainClientOptions：IsDevelopment / ApplicationName / AutoRedirectOnAuthRequired / LoginUrl 等
+    IsDevelopment = true,
+    ApplicationName = "MyApp",
+    // DomainClientOptions：IsDevelopment / ApplicationName / WasmContextExtractorTypes
+    // 认证跳转类选项 AutoRedirectOnAuthRequired / LoginUrl / LogOnServiceError 位于 DomainClientUserOptions
     // 协议选择器是 ApiClientType，无 Transport/TransportType/BaseUrl/Timeout 选项
 });
 ```

@@ -1,9 +1,11 @@
 import { Github } from "lucide-react";
 import { iconMap } from "@/lib/icon-map";
 import footerData from "@content/shared/footer.json";
+import siteData from "@content/site.json";
 
 export function Footer() {
   const data = footerData as typeof import("@content/shared/footer.json");
+  const site = siteData as typeof import("@content/site.json");
   const year = data.year === "dynamic" ? new Date().getFullYear() : data.year;
 
   return (
@@ -13,7 +15,7 @@ export function Footer() {
           {/* Copyright & Tagline */}
           <div className="text-center sm:text-left">
             <p className="text-sm text-muted-foreground">
-              {data.copyright} © {year}
+              {data.copyright} {year}
             </p>
             <p className="mt-1 text-xs text-muted-foreground/70">{data.tagline}</p>
           </div>
@@ -26,13 +28,13 @@ export function Footer() {
                 return (
                   <a
                     key={link.label}
-                    href={link.href === "BUILD_BADGE" ? undefined : link.href}
+                    href={link.href === "BUILD_BADGE" ? site.buildBadgeLink : link.href}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-block"
                   >
                     <img
-                      src="https://github.com/LoongBa/TKWF.Docs/actions/workflows/docfx.yml/badge.svg"
+                      src={site.buildBadgeUrl}
                       alt={link.label}
                       className="h-5"
                     />

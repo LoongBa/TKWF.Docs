@@ -59,7 +59,7 @@ public class OrderService
 // ✅ 推荐：只在需要权限的方法上加
 public async Task<List<Todo>> GetPublicTodosAsync() { ... }
 
-[AuthorityFilter(Roles = "Admin")]
+[RequireRoleFlag(RoleLogic.Any, "Admin")]   // 全局注册 AuthorityFilterAttribute<T> 后按角色标记
 public async Task<List<Todo>> GetAllTodosAsync() { ... }
 ```
 
