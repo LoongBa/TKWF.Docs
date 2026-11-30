@@ -4,3 +4,11 @@
   href: error-handling.md
 - name: ✨ 最佳实践
   href: best-practices.md
+- name: 🔧 排障速查
+  href: troubleshooting.md
+- name: 🔎 增强查询 QueryBuilder
+  href: query-guide.md
+- name: 🧱 条件表达式构建器
+  href: conditions-builder.md
+- name: 📦 NuGet 包索引
+  href: packages.md
