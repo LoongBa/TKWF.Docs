@@ -4,7 +4,7 @@ description: 60 分钟进阶教程：构建订单系统，学习 DomainUser 运�
 ---
 # 60 分钟进阶：完整业务系统（上）
 
-> 源文档：[D01](https://github.com/LoongBa/TKW.Framework/blob/master/docs/D01-Domain%E8%BF%90%E8%A1%8C%E6%97%B6%E4%B8%8A%E4%B8%8B%E6%96%87.md) · [D03](https://github.com/LoongBa/TKW.Framework/blob/master/docs/D03-AOP%E6%8B%A6%E6%88%AA%E4%B8%8E%E4%BA%8B%E5%8A%A1%E4%B8%8E%E9%AA%8C%E8%AF%81.md) · [D05](https://github.com/LoongBa/TKW.Framework/blob/master/docs/D05-%E5%AE%BF%E4%B8%BB%E9%9B%86%E6%88%90%E4%B8%8E%E9%85%8D%E7%BD%AEV2-Web-Blazor-MAUI-Testing.md) · V4.10.156
+> 源文档：[D01](https://github.com/LoongBa/TKW.Framework/blob/master/docs/D01-Domain%E8%BF%90%E8%A1%8C%E6%97%B6%E4%B8%8A%E4%B8%8B%E6%96%87.md) · [D03](https://github.com/LoongBa/TKW.Framework/blob/master/docs/D03-AOP%E6%8B%A6%E6%88%AA%E4%B8%8E%E4%BA%8B%E5%8A%A1%E4%B8%8E%E9%AA%8C%E8%AF%81.md) · [D05](https://github.com/LoongBa/TKW.Framework/blob/master/docs/D05-%E5%AE%BF%E4%B8%BB%E9%9B%86%E6%88%90%E4%B8%8E%E9%85%8D%E7%BD%AEV2-Web-Blazor-MAUI-Testing.md) · V4.9.10
 
 ---
 

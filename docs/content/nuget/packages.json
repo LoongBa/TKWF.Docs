@@ -9,11 +9,6 @@
     { "label": "Package Manager", "command": "Install-Package TKWF.Domain" },
     { "label": "CLI", "command": "dotnet add package TKWF.Domain" }
   ],
-  "stats": [
-    { "label": "最新版本", "value": "VERSION", "note": "对齐 _TKWF" },
-    { "label": ".NET 版本", "value": "10", "note": "目标框架" },
-    { "label": "许可证", "value": "CC BY-NC 4.0", "note": "署名-非商业" }
-  ],
   "features": [
     { "icon": "shield", "title": "编译期保障", "description": "20+ 诊断直接 fail build，结构错误编译期暴露" },
     { "icon": "zap", "title": "高效开发", "description": "一行标注编译期产出全部管道，消除 70% 样板代码" }

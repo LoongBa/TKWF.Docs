@@ -4,7 +4,7 @@ description: 30 分钟实战教程：为 Todo 应用添加 Challenge-Response �
 ---
 # 30 分钟实战：认证授权
 
-> 源文档：[D02](https://github.com/LoongBa/TKW.Framework/blob/master/docs/D02-%E5%A4%9A%E5%BD%A2%E6%80%81%E5%AE%A2%E6%88%B7%E7%AB%AF%E8%AE%A4%E8%AF%81%E6%9E%B6%E6%9E%84.md) · [G04](https://github.com/LoongBa/TKW.Framework/blob/master/docs/G04-AOP%E6%8B%A6%E6%88%AA%E5%99%A8%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.md) · V4.10.156
+> 源文档：[D02](https://github.com/LoongBa/TKW.Framework/blob/master/docs/D02-%E5%A4%9A%E5%BD%A2%E6%80%81%E5%AE%A2%E6%88%B7%E7%AB%AF%E8%AE%A4%E8%AF%81%E6%9E%B6%E6%9E%84.md) · [G04](https://github.com/LoongBa/TKW.Framework/blob/master/docs/G04-AOP%E6%8B%A6%E6%88%AA%E5%99%A8%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.md) · V4.9.25
 
 ---
 
