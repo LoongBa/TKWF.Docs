@@ -2,16 +2,16 @@
   {
     "version": "4.10.156",
     "date": "2026-11-29",
-    "description": "AE-Kit 发布纳入框架发布、版本一致"
+    "description": "AE-Kit 发布纳入框架发布、版本一致（v4.10.156，纪律更新裁定）：反转 v4.10.155 的「独立 1.0.x 版本线 + 单独 `publish…"
   },
   {
     "version": "4.10.154",
     "date": "2026-11-29",
-    "description": "复核条件项收尾"
+    "description": "复核条件项收尾（v4.10.154，docs/fix）：`EnumHelper` hex 按底层类型位模式解释（识别已定义负值成员）+ 名称组合仅 `[Flag…"
   },
   {
     "version": "4.10.153",
     "date": "2026-11-29",
-    "description": "SG1b 未解析方法特性诊断"
+    "description": "SG1b 未解析方法特性诊断（v4.10.153，破坏性）：新增 `TKWF_SG1b_ATTR001`（Error）——扩展 DLL/metadata 消费路…"
   }
 ]

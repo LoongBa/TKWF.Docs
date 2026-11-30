@@ -41,7 +41,12 @@ function Write-FileVerbatim {
 }
 
 # ---- 1. 读取 CHANGELOG ----
-$changelog = Join-Path $TKWFSourceRoot "docs" "CHANGELOG.md"
+# 框架仓 2026-11-30 将 docs/CHANGELOG.md 移动并更名为 docs/02-迭代开发/变更记录.md
+# （原路径留跳转桩，内容不再维护）——优先读新路径，回退旧路径兼容历史提交。
+$changelog = Join-Path $TKWFSourceRoot "docs" "02-迭代开发" "变更记录.md"
+if (-not (Test-Path $changelog)) {
+    $changelog = Join-Path $TKWFSourceRoot "docs" "CHANGELOG.md"
+}
 if (-not (Test-Path $changelog)) {
     Write-Error "未找到 CHANGELOG: $changelog —— 版本同步失败（请以 -TKWFSourceRoot 指定 _TKWF 仓库路径）"
     exit 1
@@ -144,7 +149,8 @@ foreach ($ver in ($gitTagVersions | Select-Object -First 3)) {
     }
 }
 if ($tagLatest.Count -ge 1 -and ($latest.Count -eq 0 -or $tagLatest[0].Ver -ne $latest[0].Ver)) {
-    Write-Host "  ℹ️  CHANGELOG 解析到 $($latest[0].Ver)（格式漂移），采用 git tag 权威版本 $($tagLatest[0].Ver)"
+    $parsedVer = if ($latest.Count -ge 1) { $latest[0].Ver } else { "无" }
+    Write-Host "  ℹ️  CHANGELOG 解析到 $parsedVer（格式漂移/跳转桩），采用 git tag 权威版本 $($tagLatest[0].Ver)"
     $latest = $tagLatest
 }
 
@@ -243,7 +249,10 @@ if (Test-Path $versionsJson) {
     $versions = @()
     for ($i = 0; $i -lt $latest.Count; $i++) {
         $e = $latest[$i]
-        $versions += [ordered]@{ version = $e.Ver; date = $e.Date; description = $e.Desc }
+        # 与 index.md 表格一致：描述截断至 80 字，避免 SPA 版本卡片显示整段 CHANGELOG 正文
+        $shortDesc = $e.Desc
+        if ($shortDesc.Length -gt 80) { $shortDesc = $shortDesc.Substring(0, 80) + "…" }
+        $versions += [ordered]@{ version = $e.Ver; date = $e.Date; description = $shortDesc }
     }
     $versions | ConvertTo-Json -Depth 5 | Set-Content $versionsJson -Encoding UTF8
     Write-Host "  ✅ content/home/versions.json  → $($latest.Count) 条版本"
