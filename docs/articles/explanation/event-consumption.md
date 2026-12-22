@@ -179,7 +179,7 @@ private class CaptureHandler(List<OrderCreatedEvent> captured) : ILocalEventHand
 
 | 端 | 状态 | 说明 |
 |:--|:--|:--|
-| **TS 前端** (`@tkwf/tsclient`) | 📋 规划 | `onEvent(eventName, handler)` 契约待实施（v1.0.8） |
+| **TS 前端** (`@tkwf/tsclient`) | ✅ 已实现 | `DomainHostClient.onEvent(eventName, handler)` 订阅响应 `extensions` 携带的事件；`getEventBus()` 与 `onEvent` 共享同一总线（v4.10.172 共享 fixture v2 覆盖 events 语义） |
 | **.NET Wasm 客户端** | 📋 规划 | 需自建 `FullName→Type` 注册表 |
 | **C# 进程内** | ✅ 已实现 | `ILocalEventBus.Subscribe` 直接消费 |
 

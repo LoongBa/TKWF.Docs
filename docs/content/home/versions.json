@@ -1,17 +1,17 @@
 [
   {
-    "version": "4.10.156",
-    "date": "2026-11-29",
-    "description": "AE-Kit 发布纳入框架发布、版本一致（v4.10.156，纪律更新裁定）：反转 v4.10.155 的「独立 1.0.x 版本线 + 单独 `publish…"
+    "version": "4.10.180",
+    "date": "2026-12-23",
+    "description": "Decimal 标量单源化（四端/ADR162）+ ArkTS F4 AuthCrypto 能力检查；tag `v4.10.180` 已打并推送（`5d9e2c…"
   },
   {
-    "version": "4.10.154",
-    "date": "2026-11-29",
-    "description": "复核条件项收尾（v4.10.154，docs/fix）：`EnumHelper` hex 按底层类型位模式解释（识别已定义负值成员）+ 名称组合仅 `[Flag…"
+    "version": "4.10.179",
+    "date": "2026-12-22",
+    "description": "枚举字面量三端修复 + 真实 HC 契约一致性测试"
   },
   {
-    "version": "4.10.153",
-    "date": "2026-11-29",
-    "description": "SG1b 未解析方法特性诊断（v4.10.153，破坏性）：新增 `TKWF_SG1b_ATTR001`（Error）——扩展 DLL/metadata 消费路…"
+    "version": "4.10.178",
+    "date": "2026-12-22",
+    "description": "AuthCenter 边界收敛 Phase 3 框架侧：F3-1 跨程序集门面自注册一等支持 + F3-2 OAuth 失败语义对齐与共享 HTTP 原语→ 审…"
   }
 ]

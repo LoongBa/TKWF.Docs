@@ -69,8 +69,20 @@ description: TKWF.Framework 主要 NuGet 包清单，按职责分层组织。
 
 | 包名 | npm | 说明 |
 |:----|:----|:-----|
-| `@tkwf/tsclient` | [npm](https://www.npmjs.com/package/@tkwf/tsclient) | TS 客户端 SDK，API 形态与 C# ApiClient 完全镜像 |
+| `@tkwf/tsclient` | [npm](https://www.npmjs.com/package/@tkwf/tsclient) | TS 客户端 SDK，API 形态与 C# ApiClient 完全镜像；含共享 IR 抽取器与 `tkwf-contract` CLI（extract / emit-ts / emit-doc / emit-arkts） |
 | `@tkwf/tsclient-mock` | [npm](https://www.npmjs.com/package/@tkwf/tsclient-mock) | 两级 Mock 测试（离线 MockTransport + HTTP MockHttpServer） |
+
+## 多端客户端 SDK（对齐基线 D07）
+
+> 四端（Wasm · ts-client · Flutter/Dart · ArkTS）对齐基线见 D07。**TS / Dart / ArkTS 三端为独立仓、独立发版、不进 NuGet**，共享同一 IR（`contract.ir.json`）；**Wasm 端不是独立 SDK**——走框架内 C# `ApiClient`（D07B，随 NuGet 包发布）。
+
+| SDK | 仓库 | 说明 |
+|:----|:-----|:-----|
+| `@tkwf/tsclient` | [LoongBa/tkwf-tsclient](https://github.com/LoongBa/tkwf-tsclient) | TypeScript 端（npm 发布），共享 IR 抽取器/emitter 的来源仓 |
+| `tkwf_dart_client` / `tkwf_dart_flutter` | [LoongBa/tkwf-dart-client](https://github.com/LoongBa/tkwf-dart-client) | Dart / Flutter 端（当前不发布 pub.dev）；GraphQL-only 最小切片 |
+| `tkwf_sdk` | [LoongBa/tkwf-arkts-client](https://github.com/LoongBa/tkwf-arkts-client) | ArkTS / HarmonyOS 端（HAR 运行时 + 生成契约）；首批 GraphQL-only 最小切片 |
+| `TKWF.Domain.Api`（C# `ApiClient`） | NuGet | Wasm 端：框架内 SG3 生成强类型代理，随框架包发布（见上方 NuGet 包索引） |
+
 
 ## 快速安装
 

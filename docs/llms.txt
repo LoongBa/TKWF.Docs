@@ -20,7 +20,7 @@
 
 ## Agentic Engineering 基础设施
 
-- **15 个框架级 Skills（AE-Kit）**：tkwf-specs（需求→切片）/ tkwf-design-principles（框架设计原则）/ tkwf-solution（解决方案）/ tkwf-business（业务规则）/ tkwf-entity（实体）/ tkwf-service（服务）/ tkwf-extension（扩展开发）/ tkwf-extension-ui + tkwf-use-extension-ui + tkwf-ui-split-back（扩展 UI）/ tkwf-use-extension（扩展接入）/ tkwf-test（测试）/ tkwf-tsclient（前端）/ tkwf-tsclient-mock（Mock 数据）/ tkwf-analytics-view（分析视图）
+- **16 个框架级 Skills（AE-Kit）**：tkwf-specs（需求→切片）/ tkwf-design-principles（框架设计原则）/ tkwf-ext-design-principles（扩展设计/评审原则）/ tkwf-solution（解决方案）/ tkwf-business（业务规则）/ tkwf-entity（实体）/ tkwf-service（服务）/ tkwf-extension（扩展开发）/ tkwf-extension-ui + tkwf-use-extension-ui + tkwf-ui-split-back（扩展 UI）/ tkwf-use-extension（扩展接入）/ tkwf-test（测试）/ tkwf-tsclient（前端）/ tkwf-tsclient-mock（Mock 数据）/ tkwf-analytics-view（分析视图）
 - **增量路由**：TKWF_Rules.md 分类变更信号 → 加载匹配 skill → Business.md 门控
 - **活文档**：.TKWF/{Domain}/ 目录下 DOMAIN_MAP.md / DataService_API.md / Business.md，xCodeGen AfterBuild 自动生成
 - **ts-client**：@tkwf/tsclient（npm），TS 客户端 SDK，API 形态与 C# ApiClient 完全镜像
@@ -69,7 +69,7 @@
 
 ## 版本信息
 
-- 当前同步版本：V4.10.156
+- 当前同步版本：V4.10.180
 - 完整变更历史：[TKWF CHANGELOG](https://github.com/LoongBa/TKW.Framework/blob/master/docs/CHANGELOG.md)
 
 ## V5.0 路线图

@@ -157,7 +157,7 @@ db.update("paymentLogs", 1, { status: "CANCELLED" });
 db.remove("paymentLogs", 2);
 ```
 
-**FilterInput 支持的操作符（26 个）**：
+**FilterInput 支持的操作符（24 个，统一操作符表 `OPERATOR_EVALUATORS`；`mode` 为大小写修饰符、`and`/`or` 为子树组合子，不计入操作符数）**：
 
 | 类别 | 操作符 |
 |:--|:--|

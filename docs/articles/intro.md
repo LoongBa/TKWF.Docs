@@ -208,10 +208,10 @@ public class ReportService(DomainUser<AppUserInfo> user) : DomainServiceBase<App
 
 TKWF 的架构约束让 AI 生成代码**结构性可靠**：
 
-- **编译期约束** — SG 在编译时验证所有结构性契约（诊断码体系 131 项属性，含 Error/Warning 分级；以 D18A 总表为准），不合规直接报错
+- **编译期约束** — SG 在编译时验证所有结构性契约（诊断码体系 134 项属性，含 Error/Warning 分级；以 D18A 总表为准），不合规直接报错
 - **两道防线** — 编译器拦截结构性错误（接口/返回类型/命名/架构边界）；运行时拦截行为错误（授权/验证/事务）
 - **粒度细分** — 元数据管线分五生成器（SG1a/SG1b/SG2a/SG2b/SG3），每层职责单一，Agent 无需理解全局架构
-- **15 个框架级 Skills（AE-Kit）** — 设计→实体→业务→服务→测试→前端→UI→发布，Agent 按 skill 分步完成开发
+- **16 个框架级 Skills（AE-Kit）** — 设计→实体→业务→服务→测试→前端→UI→发布，Agent 按 skill 分步完成开发
 - **活文档替代源码** — Agent 读 `.TKWF/{Domain}/` 薄索引（DOMAIN_MAP / DataService_API / Business.md），不读 500+ 行生成代码
 
 ```
@@ -318,7 +318,7 @@ TKWF 的架构约束让 AI 生成代码**结构性可靠**：
 
 TKWF 不只是框架，还自带让 Agent 端到端完成开发的基础设施：
 
-### 15 个框架级 Skills（AE-Kit）
+### 16 个框架级 Skills（AE-Kit）
 
 将需求分析文档交给 Agent，按 skill 分步完成设计→实体→业务→服务→测试→前端→UI→发布：
 
@@ -326,6 +326,7 @@ TKWF 不只是框架，还自带让 Agent 端到端完成开发的基础设施�
 |:--|:--|
 | `tkwf-specs` | 设计编译与执行编排（需求 IR → 切片 → 交接） |
 | `tkwf-design-principles` | 框架自身设计原则（P1-P15，框架开发专用） |
+| `tkwf-ext-design-principles` | 扩展模块设计/评审原则（扩展仓：P1-P13 判据与评审协议） |
 | `tkwf-solution` | 新建/修改解决方案与 csproj |
 | `tkwf-business` | 业务规则物化（`.TKWF/{Domain}/Business.md`） |
 | `tkwf-entity` | Entity / VEntity 编写 |
@@ -357,6 +358,8 @@ const list = await Tkwf.User.Query<Todo>()
     .page(1, 10)
     .toPageAsync();
 ```
+
+**多端 SDK 已对齐**：Wasm（C# `ApiClient` / SG3）· TS（`@tkwf/tsclient`）· Dart/Flutter（`tkwf-dart-client`）· ArkTS/HarmonyOS（`tkwf-arkts-client`）四端遵循同一最佳实践基线（D07）；其中 **TS / Dart / ArkTS 三端共享同一 IR**（`contract.ir.json` → 各语言 emitter），Wasm 走 C# SG3 生成链路。页面只调用生成的强类型契约，不手写 GraphQL/JSON（v4.10.169-178 落地）。
 
 ### ts-client-mock — 两级 Mock 测试
 
