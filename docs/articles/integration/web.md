@@ -157,7 +157,7 @@ builder.ConfigWebAppDomain<AppUserInfo, AppDomainInitializer>(cfg =>
 });
 ```
 
-连接串模板 + 逐请求解析 → `IFreeSqlCache` 按解析后连接串缓存。未注册解析委托时回退模板原样（单租户兼容）。
+连接串模板 + 逐请求解析 → `IFreeSqlCache` 按解析后连接串缓存。未注册解析委托时回退模板原样（单租户默认行为）。
 
 ## 配置选项
 

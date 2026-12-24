@@ -108,44 +108,25 @@ public interface IEntityDAC<TEntity> : IEntityReadOnlyDAC<TEntity>
 
 ## 三、Entity 映射策略
 
-### 3.1 从 FreeSql 专属到 BCL 标准属性
+### 3.1 Entity 使用 BCL 标准属性（多 ORM 零适配）
 
-V4.9.54 之前，TKWF 的 Entity 类使用 `FreeSql.DataAnnotations.*` 属性。切换到 EF Core 时这些属性不被识别，需要改 Entity 类——违反了"一份 Entity 多 ORM"的目标。
+**ADR27 决策**：Entity 类使用 `System.ComponentModel.DataAnnotations` 与 `System.ComponentModel.DataAnnotations.Schema` 下的 BCL 标准属性。FreeSql v1.4.0+ 原生识别这些 BCL 属性，EF Core 原生，RepoDB 原生——一份 Entity 多 ORM 零适配。
 
-**ADR27 决策**：Entity 类改用 `System.ComponentModel.DataAnnotations` 和 `System.ComponentModel.DataAnnotations.Schema` 命名空间下的 BCL 标准属性。FreeSql v1.4.0+ 原生识别这些 BCL 属性（官方文档确认），EF Core 原生，RepoDB 原生——一份 Entity 多 ORM 零适配。
+**当前使用的 BCL 属性**：
 
-**属性映射对照表**：
-
-| FreeSql 属性 | BCL 等价 | 说明 |
-|:--|:--|:--|
-| `[Table(Name = "x")]` | `[Table("x")]` | 表名映射 |
-| `[Column(Name = "x")]` | `[Column("x")]` | 列名映射 |
-| `[Column(IsIdentity = true)]` | `[DatabaseGenerated(DatabaseGeneratedOption.Identity)]` | 自增主键 |
-| `[Column(IsPrimary = true)]` | `[Key]` | 主键标记 |
-| `[Column(IsIgnore = true)]` | `[NotMapped]` | 忽略映射 |
-| `[Column(IsNullable = false)]` | `[Required]` | 非空约束 |
-| `[Column(DbType = "...")]` | `[Column(TypeName = "...")]` | 数据库类型 |
-| `[Column(Position = n)]` | `[Column(Order = n)]` | 列顺序 |
-| `[Column(StringLength = n)]` | `[MaxLength(n)]` 或 `[StringLength(n)]` | 最大长度 |
-
-**迁移示例**：
+| BCL 属性 | 用途 |
+|:--|:--|
+| `[Table("x")]` | 表名映射 |
+| `[Column("x")]` | 列名映射 |
+| `[DatabaseGenerated(DatabaseGeneratedOption.Identity)]` | 自增主键 |
+| `[Key]` | 主键标记 |
+| `[NotMapped]` | 忽略映射 |
+| `[Required]` | 非空约束 |
+| `[Column(TypeName = "...")]` | 数据库类型 |
+| `[Column(Order = n)]` | 列顺序 |
+| `[MaxLength(n)]` / `[StringLength(n)]` | 最大长度 |
 
 ```csharp
-// 旧：FreeSql 命名空间
-using FreeSql.DataAnnotations;
-
-[Table(Name = "tkwf_order")]
-public class Order
-{
-    [Column(IsIdentity = true, IsPrimary = true, Position = 1)]
-    public long Id { get; set; }
-    [Column(Position = 2, StringLength = 100)]
-    public string Name { get; set; }
-    [Column(IsIgnore = true)]
-    public string Derived => Name.ToUpper();
-}
-
-// 新：BCL 标准属性
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -166,20 +147,20 @@ public class Order
 }
 ```
 
-### 3.2 遗留：无 BCL 等价的特性
+### 3.2 无 BCL 等价物的特性
 
-有些 FreeSql 特性没有 BCL 等价物，需要特殊处理：
+部分 ORM 特有概念没有 BCL 等价物，按下表处理：
 
 | 特性 | 无 BCL 等价 | 影响 | 处理方式 |
 |:--|:--|:--|:--|
-| `[Index]` | FreeSql 和 EF Core 各有 `[Index]`（不同命名空间） | 无法同一特性兼容两 ORM | 双标注过渡期（ADR28）：FreeSql 特性保留用于 SG 元数据提取，`EFCoreModelConfigurator` 从 `IProjectMetaContext` 读元数据补偿 `HasIndex` |
+| `[Index]` | FreeSql 和 EF Core 各有 `[Index]`（不同命名空间） | 无法同一特性兼容两 ORM | 双标注（ADR28）：FreeSql 特性用于 SG 元数据提取，`EFCoreModelConfigurator` 从 `IProjectMetaContext` 读元数据补偿 `HasIndex` |
 | `[Navigate]` | BCL 无导航属性 | 导航关系是 ORM 特有 | 双标注：FreeSql 宿主用 `[Navigate]`，EF Core 宿主用 `OnModelCreating` 配置关系 |
 | `[Column(MapType = typeof(string))]` | BCL 无枚举→string 映射 | EF Core 默认存 int | `EFCoreModelConfigurator` 自动扫描 enum 属性，应用 `.HasConversion<string>()` |
-| `[Table(DisableSyncStructure = true)]` | BCL 无此属性 | FreeSql 丢失跳过同步标记 | 过渡期保留 FreeSql 特性双标注；最终由适配层排除列表处理 |
+| `[Table(DisableSyncStructure = true)]` | BCL 无此属性 | FreeSql 丢失跳过同步标记 | 双标注 FreeSql 特性；由适配层排除列表处理 |
 
 ### 3.3 双标注策略（ADR28）
 
-V4.9.55 纠正了降级缺陷，采用双标注策略——Entity 同时标注 BCL 标准属性和 FreeSql 特性，两者并排共存：
+Entity 同时标注 BCL 标准属性与 FreeSql 特性，两者并排共存（BCL 供 EF Core 原生识别，FreeSql 特性供 AOP 与 SG 元数据提取）：
 
 ```csharp
 using FreeSql.DataAnnotations;
@@ -321,6 +302,13 @@ public enum SchemaSyncStrategy
 | 嵌套事务防护 | `EFCoreTransactionManager.BeginAsync` 先查 `CurrentTransaction != null`，有则返回 no-op scope（模拟 Propagation.Required） |
 | 多对多导航推迟 | 多对多 `UsingEntity` 需消费方手动配置（EF Core 非泛型 API 限制） |
 
+### 5.5 ORM 中性查询/聚合原语与 EF Core 10 正式支持（V4.10.187 ADR164）
+
+- **EF Core 10 正式支持**（.NET 10）：`TKWF.Domain.EFCore` 只引 `Microsoft.EntityFrameworkCore`/`.Relational`，Provider 由消费方绑定（`UseNpgsql`/`UseSqlite` 等）；SG2 生成的实体连接/聚合 resolver 已 **ORM 中性**（生成代码不再引用 `FreeSql`），无 FreeSql 包引用的 EF Core 项目可直接编译生成 resolver。
+- **中性查询/聚合原语** `TKW.Framework.Domain.Query`：`AggregateAnyAsync`/`AggregateExistsAsync`/`AggregateSumAsync`/`AggregateAvgAsync`/`AggregateMaxAsync`/`AggregateMinAsync` + 分组 `AggregateGroupByAsync`/`AggregateGroupCountAsync`/`AggregateGroupSumAsync`；FreeSql 与 EF Core 各自适配器，**单套 API、SQL 下推、不做内存兜底**。`Aggregate` 前缀用于避开 EF Core 同名扩展。
+- **原 `FreeSqlQueryableExtensions` 类已删除**：消费方/扩展改用上述 `Aggregate*Async`（可空 `Sum` 在空集/全 NULL 时两适配器统一返回 `null`；分组键 `g => g.Key` 仅匿名复合键按成员声明序展开）。
+- **并发与事务作用域**（V4.10.190 ADR167）：ORM/事务作用域并发安全契约——并行分支执行模型与作用域隔离口径。
+
 ---
 
 ## 六、Mock / 测试适配
@@ -373,7 +361,7 @@ public interface ITransactionManager
 |:--|:--|:--|
 | AOP 声明式 | `[Transactional]` 特性 + `ITransactionManager.BeginAsync` | 跨多个 Service 方法的复杂业务流程 |
 | DataService 内置 | `BeginTxScopeAsync()` | 单次写入操作的默认原子性保障 |
-| 手动 | `DomainUser.BeginTransaction()` | 批处理等特殊场景 |
+| 手动 | `ITransactionManager.BeginAsync()`（经注入/DIM 使用） | 批处理等特殊场景 |
 
 三层机制可以嵌套协作——`UnitOfWorkManager.Begin(Propagation.Required)` 有外层则加入，无则新建。
 

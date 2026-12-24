@@ -249,7 +249,7 @@ socket.on("OrderCreated", (data) => { /* UI 刷新 */ });
 | `Use<T>()`（T=具体 `IDomainService` 类） | 域内服务组合（`ActivatorUtilities` 直建，不走 AOP） | ⚠️ 不经 AOP 拦截（`[Transactional]` 等特性不生效） |
 | `Query<T>()` | 只读查询（域内直连 DAC / 域外 EQR） | ❌ 只读无事务 |
 
-> **旧术语说明**：早期文档中的 `UseApi<T>()` / `UseNoAop<T>()` 已并入 `Use<T>()`——接口自动走 AOP 管线，具体类自动直连（NoAop 语义），不再有独立 API。
+> **调用入口**：统一用 `Use<T>()`——接口自动走 AOP 管线，具体类自动直连（No-AOP 语义）。
 
 ### Q: 如何让 handler 在事务回滚时不执行？
 **A**：使用 `PublishAsync`（模式 ①）。AOP 路径下，事件收集到 Bag，commit 失败 → `PostProceedOnException` 检测异常 → `ClearCollectedEvents()` → 事件丢弃。`PostAsync`（模式 ③）绕过 Bag，**不受事务保护**。

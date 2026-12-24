@@ -261,7 +261,7 @@ public abstract class DomainDataServiceBase<TEntity, TDto> : ...
 }
 ```
 
-`BeginTxScopeAsync(ct)` 内部经事务管理器获取事务作用域。当 `ITransactionManager` 未注册时（如 InMemory DAC 测试场景），返回 `null`，调用方判空后继续——**设计内兼容路径，无需修改测试代码**：
+`BeginTxScopeAsync(ct)` 内部经事务管理器获取事务作用域。当 `ITransactionManager` 未注册时（如 InMemory DAC 测试场景），返回 `null`，调用方判空后继续（**设计内路径**）：
 
 ```csharp
 // 简化示意

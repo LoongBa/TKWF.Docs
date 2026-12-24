@@ -8,5 +8,5 @@
   { "icon": "plug", "emoji": "🔌", "title": "多协议传输", "description": "一份 Service → GraphQL + REST + RPC 三端自动暴露。默认三协议，可扩展（如 OData）。" },
   { "icon": "shield", "emoji": "🛡️", "title": "两道防线", "description": "编译期拦截结构性错误（20+ 诊断），运行时拦截行为错误（授权/验证/事务）。" },
   { "icon": "lock", "emoji": "🔐", "title": "安全 + SystemActor", "description": "AuthorityFilter + Challenge-Response + SystemActor 区分人/系统写入审计。错误码全栈统一。" },
-  { "icon": "database", "emoji": "🏗️", "title": "ORM 可扩展", "description": "内置 FreeSql + MockEntityDac（测试），IEntityDAC ORM 无关抽象，可扩展支持其它。" }
+  { "icon": "database", "emoji": "🏗️", "title": "ORM 可扩展", "description": "内置 FreeSql 与 EF Core 10（ORM 中性查询/聚合原语）+ MockEntityDac（测试），IEntityDAC ORM 无关抽象，可扩展支持其它。" }
 ]

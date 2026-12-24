@@ -192,7 +192,7 @@ var result = await _user.Query<OrderDto>()
 
 ### 3.4 实体连接查询（V4.9.35+）
 
-对于启用了 `ExposeGraphqlQuery` 的实体（V4.9.78 起由 `QueryExposureDefaults` 统一推导，旧 `IsGraphQLQueryable` 属性已移除），`User.Query<T>()` 自动映射到实体连接查询：
+对于显式启用了 `ExposeGraphqlQuery` 的实体（V4.9.78 起由 `QueryExposureDefaults` 统一推导；V4.10.189 起默认 `false`，须显式 `= true`；旧 `IsGraphQLQueryable` 属性已移除），`User.Query<T>()` 自动映射到实体连接查询：
 
 ```csharp
 // 查询 Order 实体连接（HC 标准 Connection 类型）

@@ -80,7 +80,7 @@ public async Task<TDto> CreateAsync(TDto dto, CancellationToken ct = default)
 - **`InternalXxxAsync` 永不控事务**（纯粹执行）；事务只在整个公开方法一层。
 - 批量写入上限 **`MaxBatchSize = 500`**（超限抛 `ArgumentOutOfRangeException`）。
 - `DeleteAsync` 按 `HasSoftDelete` 分派软删/硬删。
-- **未注册 `ITransactionManager`**（InMemory/测试 DAC 等场景）→ `tx == null`，调用方必须判空并继续（设计内兼容路径；生产 FreeSql/EFCore 适配器恒有实现）。
+- **未注册 `ITransactionManager`**（InMemory/测试 DAC 等场景）→ `tx == null`，调用方必须判空并继续（设计内路径；生产 FreeSql/EFCore 适配器恒有实现）。
 
 ## 参考
 

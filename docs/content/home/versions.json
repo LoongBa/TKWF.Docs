@@ -1,17 +1,17 @@
 [
   {
-    "version": "4.10.180",
-    "date": "2026-12-23",
-    "description": "Decimal 标量单源化（四端/ADR162）+ ArkTS F4 AuthCrypto 能力检查；tag `v4.10.180` 已打并推送（`5d9e2c…"
+    "version": "4.10.194",
+    "date": "2026-12-24",
+    "description": "docs(v4.10.192->v4.10.194): Blazor 文化切换发行版本重标（193 已占先）"
   },
   {
-    "version": "4.10.179",
-    "date": "2026-12-22",
-    "description": "枚举字面量三端修复 + 真实 HC 契约一致性测试"
+    "version": "4.10.193",
+    "date": "2026-12-24",
+    "description": "v4.10.193: SG1静态属性元数据排除 + DomainUser.Use AOP DI解析失败守卫语义统一（转达 T2/T3）"
   },
   {
-    "version": "4.10.178",
-    "date": "2026-12-22",
-    "description": "AuthCenter 边界收敛 Phase 3 框架侧：F3-1 跨程序集门面自注册一等支持 + F3-2 OAuth 失败语义对齐与共享 HTTP 原语→ 审…"
+    "version": "4.10.191",
+    "date": "2026-12-24",
+    "description": "v4.10.191: Metrics Funnel 时间缺失显式报错 + AnalyticsSpecValidator status/specKey 收紧"
   }
 ]

@@ -15,7 +15,7 @@ description: "@tkwf/tsclient-mock 使用指南：MockTransport 注入、createMo
 | 概念 | 说明 |
 |:--|:--|
 | **MockTransport** | Transport 接口实现，替代真实网络请求，按 field 分发 handler |
-| **createMockDb** | 内存数据库引擎，支持 CRUD、26 操作符、关联过滤、聚合、场景切换 |
+| **createMockDb** | 内存数据库引擎，支持 CRUD、24 操作符、关联过滤、聚合、场景切换 |
 | **createMockFactory** | 类型驱动数据工厂，支持策略化生成、faker.js 真实感数据 |
 | **MockHttpServer** | 基于 node:http 的轻量 HTTP Mock Server，支持 CORS、Auth、场景注入 |
 | **gen-mock-handlers** | CLI 工具，从 ts-client.g.ts 生成 handler 骨架，防漂移 |
@@ -189,6 +189,8 @@ db.switchDataset("empty");  // 运行时切换数据
 ### 3. createMockFactory — 类型驱动工厂
 
 **用途**：从 DTO 类型递归生成合法默认值，Agent 只覆盖业务关键字段。
+
+> **Decimal 字段（v4.10.181，ADR163）**：Decimal 由生成物 `/** @tkwf/decimal */` 元数据精确识别（解析为 `kind:"decimal"`，数组元素同），`createMockFactory` / zod / 模板按 `kind` 生成**数值字符串（整数文本）**；**字段名启发式已删除**——普通 string 字段即使叫 `amount`/`price`/`total` 不会再生成为数字串。`MockFieldSchema.kind` 增 `"decimal"`（手写 `_types` 可用；穷举 `kind` 的 switch 需补分支）。需与 `@tkwf/tsclient` **1.10.0**、`@tkwf/tsclient-mock` **1.8.0** 同批升级并重生成 `ts-client.g.ts` / `ts-client.mock.g.ts`（旧生成物必须重生成）。`MockDataSpec` 的 `kind:"decimal"` 与 `computed` + decimal 组合自 v4.10.183 / mock 1.8.0 起为现行能力。
 
 ```typescript
 import { createMockFactory } from "@tkwf/tsclient-mock";
@@ -471,7 +473,7 @@ await server.stop();
 
 ## 注意事项
 
-- **向后兼容**：`MockTransport` 不传 `scenarios`/`datasets` 时行为与 v1.0.0 完全一致
+- **默认行为**：`MockTransport` 不传 `scenarios`/`datasets` 时按默认单数据集运行
 - **类型安全**：禁止 `as any` / `@ts-ignore`，`satisfies Record<...>` 保证字段变化编译报错
 - **环境隔离**：mock 包仅进 `devDependencies`，生产零携带
 - **依赖**：`zod@^4` 为 peerDependency（仅运行时校验需要）；零外部运行时依赖

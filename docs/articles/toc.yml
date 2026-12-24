@@ -51,6 +51,10 @@
       href: client/graphql-client.md
     - name: REST 客户端
       href: client/rest-client.md
+    - name: Dart / Flutter 客户端最佳实践
+      href: client/dart-client.md
+    - name: ArkTS / HarmonyOS 客户端最佳实践
+      href: client/arkts-client.md
 - name: ⚙️ 进阶
   href: advanced/configuration.md
   items:

@@ -258,7 +258,7 @@ docs/content/
     "emoji": "🧩",
     "title": "领域自治",
     "subtitle": "编译即运行，零运行时惊喜",
-    "description": "DomainUser 不进 DI 容器不会串号、不经动态代理、不被运行时反射——代码所写即所得，AI 和人类看到同一份可预测的执行流。20+ 编译期诊断直接 fail build，结构错误编译期暴露，不合规代码根本编译不过。"
+    "description": "DomainUser 不进 DI 容器不会串号、不经动态代理、不被运行时反射——代码所写即所得，AI 和人类看到同一份可预测的执行流。138 个编译期诊断直接 fail build，结构错误编译期暴露，不合规代码根本编译不过。"
   },
   {
     "icon": "zap",
@@ -345,9 +345,9 @@ docs/content/
   { "icon": "bot", "emoji": "🤖", "title": "Agentic Skills", "description": "16 个框架级 Skills（设计→实体→业务→测试→前端→UI→发布），Agent 按 skill 分步完成开发。" },
   { "icon": "monitor", "emoji": "📦", "title": "前后端一致", "description": "Blazor Web Server / Wasm / 网页（TS）开发体验统一。ts-client + ts-client-mock 两级 mock 自验证。" },
   { "icon": "plug", "emoji": "🔌", "title": "多协议传输", "description": "一份 Service → GraphQL + REST + RPC 三端自动暴露。默认三协议，可扩展（如 OData）。" },
-  { "icon": "shield", "emoji": "🛡️", "title": "两道防线", "description": "编译期拦截结构性错误（20+ 诊断），运行时拦截行为错误（授权/验证/事务）。" },
+  { "icon": "shield", "emoji": "🛡️", "title": "两道防线", "description": "编译期拦截结构性错误（138 个诊断），运行时拦截行为错误（授权/验证/事务）。" },
   { "icon": "lock", "emoji": "🔐", "title": "安全 + SystemActor", "description": "AuthorityFilter + Challenge-Response + SystemActor 区分人/系统写入审计。错误码全栈统一。" },
-  { "icon": "database", "emoji": "🏗️", "title": "ORM 可扩展", "description": "内置 FreeSql + MockEntityDac（测试），IEntityDAC ORM 无关抽象，可扩展支持其它。" }
+  { "icon": "database", "emoji": "🏗️", "title": "ORM 可扩展", "description": "内置 FreeSql 与 EF Core 10（ORM 中性查询/聚合原语）+ MockEntityDac（测试），IEntityDAC ORM 无关抽象，可扩展支持其它。" }
 ]
 ```
 

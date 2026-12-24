@@ -87,7 +87,7 @@ cfg.UseFreeSqlEntityDAC(
 
 - **连接串模板**：配合 `OnResolveTenantConnectionString` 钩子实现多租户逐请求解析
 - **`IFreeSqlCache` 缓存**：按解析后连接串缓存，多租户场景高效复用连接
-- **未注册解析委托**：回退模板原样（单租户兼容）
+- **未注册解析委托**：回退模板原样（单租户默认行为）
 
 ## 上下文提取配置
 

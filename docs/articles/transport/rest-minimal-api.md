@@ -86,6 +86,13 @@ REST 路由前缀分**两级**，各级**显式空串**有独立语义：
 
 > **声明式端点（F13）**：扩展 REST 端点经 `IWebExtension.DeclareEndpoints(registry)` + `registry.MapGenerated<TFacade>()` 生成化声明（DTO 首参 body 绑定 + 类型化异常 ErrorCode 映射），不再手写 minimal API；注册表是全仓唯一端点登记通道（详见 [扩展机制使用](../explanation/extensions/usage.md) §Web 扩展装配）。
 
+### 请求体与动词约束（V4.10.188，ADR165）
+
+- **GET 不得携带请求体参数**：REST 动词为 `GET` 且存在复杂参数（单复杂 DTO 或多复杂参数）时，SG2 报编译期 **Error `TKWF_SG2a_REST002`** 并 **fail-closed 跳过该端点的 REST 发射**（GraphQL 照常生成，`ApiMetadata` 不写 `RestMethod`，不向客户端承诺 REST）。处置三选一：改 `[ApiExpose(RestMethod = "POST")]` / 只走 GraphQL（`ExposeRest = false`）/ 把 body 参数移出。客户端运行期另有 GET/HEAD + 非空 body 的统一守卫（四端一致）。
+- **多复杂参数 → 包装 DTO 一等**：POST 多复杂参数生成 `{Method}Request` record（属性 `ToPascalCase(param)`，顺序=参数声明序；`CancellationToken`/`IDomainUserAccessor` 不进入 record），元数据 `ParameterBindings` 标 `IsBodyWrapper=true`；C#/TS/Dart/ArkTS 四端按 `{wireName: value}` 生成包装 body（缺省显式 `null`）。
+- **扩展端点（SG1b B4）**：GET + 复杂参数同样 `TKWF_SG2a_REST002`；非 GET 多复杂参数报 `TKWF_SG1b_CTRL010`（均 Error + 跳过发射）；单复杂 POST 正常。
+- **路由清单与前缀漂移诊断**：服务端提供匿名只读 `GET {host root}/_tk/rest-routing` 路由清单（配置节 `TKWF:Api:RoutingManifest`），`RestApiPathResolver` 为前缀三态单源；各端客户端可据此做前缀漂移诊断（默认 `warn`）。
+
 ## 参考
 
 - [GraphQL 传输](graphql.md)

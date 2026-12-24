@@ -32,7 +32,7 @@ TKWF 的聚合能力分三层，逐层递进：
 | 层 | 能力 | 自动化 | 版本 |
 |:--|:--|:--|:--|
 | **① StatsDto 自动生成** | ViewSql 中的聚合函数 → 自动生成 `{VEntity}StatsDto`（partial record） | xCodeGen `AggregationDetector` 扫描 ViewSql | V4.9.38 |
-| **② 标准查询（EQR + GraphQL Connection）** | VEntity 默认 `ExposeGraphqlQuery = true` → SG2 生成 Connection resolver（列表/分页/过滤/排序） | SG2 `ApiServiceGenerator` 生成 | V4.9.40/78 |
+| **② 标准查询（EQR + GraphQL Connection）** | 显式 `ExposeGraphqlQuery = true`（V4.10.189 起 Entity/VEntity 统一默认 `false`，ADR166 fail-closed）→ SG2 生成 Connection resolver（列表/分页/过滤/排序） | SG2 `ApiServiceGenerator` 生成 | V4.9.40/78 · V4.10.189 |
 | **③ 聚合 GraphQL 自动生成** | VEntity → Hasura 风格 `{entity}_aggregate` GraphQL 字段 + QueryBuilder `.Aggregate()` 链 | SG2 扩展（ADR20） | V4.9.53 |
 
 ---
@@ -116,7 +116,7 @@ public async Task<MerchantOrderStatsViewStatsDto> GetMerchantStatsAsync(long mer
 
 ### 原理
 
-VEntity 默认 `ExposeGraphqlQuery = true`（V4.9.78 起由 `QueryExposureDefaults` 统一推导，见 ADR40/ADR12），SG2 自动生成 **Connection resolver**（`UsePaging + UseProjection + UseFiltering + UseSorting`）——列表/分页/过滤/排序零代码，无需手写查询 Service：
+VEntity 须显式标注 `ExposeGraphqlQuery = true`（V4.9.78 起由 `QueryExposureDefaults` 统一推导；**V4.10.189 ADR166 起 Entity 与 VEntity 一律默认 `false`，不标注即不暴露**），SG2 自动生成 **Connection resolver**（`UsePaging + UseProjection + UseFiltering + UseSorting`）——列表/分页/过滤/排序零代码，无需手写查询 Service：
 
 ```csharp
 [DomainGenerateCode(IsView = true, ViewSql = "...")]
@@ -159,7 +159,7 @@ orderListView(first: 20, where: { status: { eq: "Paid" } }, order: { amount: DES
 }
 ```
 
-> **VEntity 不支持 REST 端点**（V4.9.102）：VEntity 仅提供 GraphQL 查询（EQR 直连，`ExposeGraphqlQuery` 默认 true）；REST 查询需通过 **Service 方法包装**（`[RestGet("list")]` + `IEntityReadOnlyDAC<T>` 或 `User.Query<T>()` 手写查询方法）。`AutoQuery`/`IsGraphQLQueryable` 旧属性已移除（V4.9.102），统一使用 `ExposeRestQuery`/`ExposeGraphqlQuery`。
+> **VEntity 不支持 REST 端点**（V4.9.102）：VEntity 仅提供 GraphQL 查询（EQR 直连，`ExposeGraphqlQuery` 须显式 `= true`）；REST 查询需通过 **Service 方法包装**（`[RestGet("list")]` + `IEntityReadOnlyDAC<T>` 或 `User.Query<T>()` 手写查询方法）。`AutoQuery`/`IsGraphQLQueryable` 旧属性已移除（V4.9.102），统一使用 `ExposeRestQuery`/`ExposeGraphqlQuery`；**V4.10.189（ADR166）起两者默认均 `false`**（Entity/VEntity 同规则，fail-closed）。
 
 ---
 
@@ -189,7 +189,7 @@ extend type Query {
 }
 ```
 
-resolver 委托 EQR → `IEntityReadOnlyDAC` → `IQueryable` → FreeSql 扩展方法（`SumAsync`/`CountAsync`/`AvgAsync`）。
+resolver 委托 EQR → `IEntityReadOnlyDAC` → `IQueryable`，聚合经 ORM 中性 `TKW.Framework.Domain.Query` 的 `Aggregate*Async`（`AggregateSumAsync`/`AggregateAvgAsync`/`AggregateMaxAsync`/`AggregateMinAsync` 等，FreeSql 与 EF Core 各自适配器，SQL 下推；v4.10.187 ADR164）。
 
 ### 三端查询 API
 
@@ -240,7 +240,7 @@ query {
   ├─ SG2 → 生成 Connection resolver（列表/分页/过滤/排序）+ _aggregate GraphQL 字段
   └─ SG3 → 生成客户端代理（含 .Aggregate() 链支持）
   ↓ 运行时
-  ├─ 进程内：User.Query<T>() → EQR → IQueryable → FreeSql SumAsync/CountAsync
+  ├─ 进程内：User.Query<T>() → EQR → IQueryable → 中性 Aggregate*Async（FreeSql/EF Core 适配器）
   ├─ C# Wasm：User.Query<T>().Aggregate(...).ToAggregateAsync() → GraphQL _aggregate
   └─ TS：Tkwf.User.Query<T>().aggregate(...).toAggregateAsync() → 同上
 ```
@@ -255,7 +255,7 @@ query {
 | **生成方式** | xCodeGen 扫描 ViewSql → partial record | SG2 自动生成 GraphQL 类型 + resolver |
 | **查询方式** | Service 方法返回 `StatsDto` | `.Aggregate().ToAggregateAsync()` |
 | **三端等价** | 需手写 Service 方法暴露 | 三端 API 自动等价 |
-| **可否共存** | ✅ 是——StatsDto 不废弃 | ✅ 是——复杂聚合走 StatsDto，简单聚合走自动生成 |
+| **可否共存** | ✅ 是——StatsDto 继续可用 | ✅ 是——复杂聚合走 StatsDto，简单聚合走自动生成 |
 
 ---
 
@@ -275,7 +275,7 @@ query {
 | 多表 JOIN + 聚合 | 走特化 Service 方法 + 手写 StatsDto（AggregationDetector 产出仍可复用） |
 | 普通 Entity 聚合 | 需先配置 `[DomainGenerateCode(IsView=true)]` 成为 VEntity |
 | Join / Any / Exists 查询 | 进程内用完整 LINQ；进程外通过 ViewSql 的 SQL JOIN 实现；Any/Exists 通过 `Count > 0` 变通 |
-| 分组聚合（GroupBy） | 已落地基础：v4.10.39 分组聚合 API（F7）——`GroupByAsync`/`GroupCountAsync`/`GroupByAsync` 三方法（GROUP BY + ORDER BY + LIMIT 全下推，ADR15 决策 3）；VEntity GraphQL `_groupBy`（PostGraphile 式 schema）仍在评估 |
+| 分组聚合（GroupBy） | 已落地：ORM 中性分组原语 `AggregateGroupByAsync`/`AggregateGroupCountAsync`/`AggregateGroupSumAsync`（`TKW.Framework.Domain.Query`，GROUP BY + ORDER BY + LIMIT 全下推，ADR15 决策 3 / v4.10.187 起中立 API；原 `FreeSqlQueryableExtensions` 已删除）；VEntity GraphQL `_groupBy`（PostGraphile 式 schema）仍在评估 |
 
 ---
 
@@ -287,9 +287,11 @@ query {
 | V4.9.36 | IsComputed 计算字段 + DynamicSelector 投影跳过 | ADR11 |
 | V4.9.38 | 聚合 Dto 自动生成（AggregationDetector）+ 轻量 VEntity（InlineSelectSql） | ADR13 |
 | V4.9.40 | EQR 统一入口（8跳→3跳）+ IGlobalQueryFilter | ADR14 |
-| V4.9.78 | `QueryExposureDefaults` 统一推导 `ExposeGraphqlQuery`（VEntity 默认开放） | ADR40 |
-| V4.9.102 | VEntity 明确不支持 REST 端点 + `AutoQuery`/`IsGraphQLQueryable` 旧属性移除 | ADR40 落地 |
-| V4.10.39 | 分组聚合 API（F7 转正）：`GroupByAsync`/`GroupCountAsync`/`GroupByAsync`（GROUP BY 全下推） | ADR15 决策 3 |
+| V4.9.78 | `QueryExposureDefaults` 统一推导 `ExposeGraphqlQuery` | ADR40 |
+| V4.9.102 | VEntity 不支持 REST 端点 + `AutoQuery`/`IsGraphQLQueryable` 由 `QueryExposureDefaults` 取代 | ADR40 落地 |
+| V4.10.39 | 分组聚合 API（F7 转正：GROUP BY + ORDER BY + LIMIT 全下推） | ADR15 决策 3 |
+| V4.10.187 | 分组/聚合迁移 ORM 中性 `TKW.Framework.Domain.Query`（`Aggregate*Async`），`FreeSqlQueryableExtensions` 删除 | ADR164 |
+| V4.10.189 | 查询暴露统一默认 `false`（Entity/VEntity 同规则，显式 `= true` 才暴露） | ADR166 |
 | V4.9.53 | 聚合 GraphQL 自动生成（Hasura 风格）+ QueryBuilder `.Aggregate()` 链 | ADR20 |
 
 ---

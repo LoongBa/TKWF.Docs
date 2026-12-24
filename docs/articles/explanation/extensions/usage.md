@@ -161,7 +161,7 @@ protected override void ConfigureExtensions(
 
 `typeof(XxxExtensionInitializer<>)` 用**开放泛型**——SG1 从 `ContainingAssembly.Name` 推导扩展程序集名，运行时由框架填充具体的 `TUserInfo`。声明后扩展的能力清单（`GeneratedControllerCatalog`）被聚合进领域权威注册，三钩子才真正接线。
 
-> 只引用扩展包但未声明白名单：扩展的 DI 注册、过滤器、种子数据都不会生效。白名单是编译期门控（ADR47 `TKWF0021`/ADR50 `TKWF0032`；旧 `TKWF0020` 已被 ADR47 取代退役）；即便声明了白名单，运行期仍须 `registry.Enable(name)`——三钩子只遍历 `EnabledDescriptors()`。
+> 只引用扩展包但未声明白名单：扩展的 DI 注册、过滤器、种子数据都不会生效。白名单是编译期门控（ADR47 `TKWF0021`/ADR50 `TKWF0032`）；即便声明了白名单，运行期仍须 `registry.Enable(name)`——三钩子只遍历 `EnabledDescriptors()`。
 
 ### Web 扩展装配（IWebExtension，v4.10.45+ / F13 v4.10.82）
 
@@ -178,16 +178,16 @@ builder.ConfigWebAppDomain<MyUserInfo, MyDomainInitializer, DomainWebOptions>(
     .Build(...);
 ```
 
-**v4.10.82（F13 破坏性迁移，消费方需注意）**：
+**端点声明形态（F13，v4.10.82+）**：
 
-| 项 | 旧（≤v4.10.81） | 新（v4.10.82+） |
-|:--|:--|:--|
-| 端点声明 | `ConfigureEndpoints(IEndpointRouteBuilder)` | **`DeclareEndpoints(IExtensionEndpointRegistry)`**（注册表唯一通道，无 builder 参数） |
-| 端点生成 | 扩展手写 minimal API | `registry.MapGenerated<TFacade>()`（DTO 首参 body 绑定 + 类型化异常 ErrorCode + 门面级门控） |
-| 厚协议 | 手写路由 | `registry.MapInfrastructure(EndpointKind)`（闭枚举）或 `DeclareProtocolEndpoints(IProtocolEndpointBuilder)` |
-| 模块前缀 | — | `[assembly: ExtensionModule("key", "default-prefix")]`（v4.10.85 起支持显式空串：跳过第一级/清除模块前缀） |
+| 项 | 现行形态 |
+|:--|:--|
+| 端点声明 | **`DeclareEndpoints(IExtensionEndpointRegistry)`**（注册表唯一通道，无 builder 参数） |
+| 端点生成 | `registry.MapGenerated<TFacade>()`（DTO 首参 body 绑定 + 类型化异常 ErrorCode + 门面级门控） |
+| 厚协议 | `registry.MapInfrastructure(EndpointKind)`（闭枚举）或 `DeclareProtocolEndpoints(IProtocolEndpointBuilder)` |
+| 模块前缀 | `[assembly: ExtensionModule("key", "default-prefix")]`（v4.10.85 起支持显式空串：跳过第一级/清除模块前缀） |
 
-> 消费方一般**零改动**（Web 装配由 `UseWebExtensions` 自动完成），仅当自行实现了 `IWebExtension` 或直接引用了扩展端点路由时才受影响。扩展作者按上述新形态实现（见 [开发扩展](development.md) §Web 装配钩子）。
+> Web 装配由 `UseWebExtensions` 自动完成，消费方无需手写路由；扩展作者按上述形态实现（见 [开发扩展](development.md) §Web 装配钩子）。
 
 ### 查看扩展清单
 
@@ -228,40 +228,40 @@ public class MyHostInitializer : DomainHostInitializerBase<MyUserInfo>
 
 ## 现有扩展清单
 
-扩展模块全景（原 D17 §5，V4.9.80 剥离至扩展仓库）已全部实施并持续演进，当前 **33 个扩展模块**（含 Abstractions 契约包），独立版本管理：
+扩展模块全景（业务模块全景见扩展仓库）已全部实施并持续演进，当前 **64 个独立包**（37 个扩展主包 + 15 个 Abstractions 契约包 + 11 个平台网关库 + 1 个工具包，按扩展仓库机器可读目录 catalog v1 / 2026-12-25.1 计），独立版本管理：
 
 | 扩展 | 版本 | 说明 |
 |:--|:--|:--|
-| Permissions（权限） | V0.7.0-0.9.9 | 权限定义 / fail-closed 检查 / 编译期权限名校验（PERM001）+ 领域自治整改 + 暴露面收敛（V0.9.8/0.9.9：ADR129） |
-| Identity（身份） | V0.3.0-0.5.3 | 用户 / 角色 / 用户角色分配 + 凭据验证 + VEntity 跨表 JOIN + REST 直接暴露 + 领域自治整改 + 表名前缀批次 |
-| Account（账户） | V0.3.0-0.5.0 | 账户锁定 + 密码重置 + 登录历史与异常检测 + 依赖倒置 |
-| AuthCenter（认证中心） | V0.1.0-0.14.2 | 认证中心（2026-10-06 由 Authentication 归层改名）——令牌体系（RS256 JWT + Refresh rotation + 黑名单）/ 认证矩阵 Provider（短信/微信/密码）/ 身份适配层 / 平台凭证 + 归层内建端点（V0.6.0）+ E4 密钥管理（V0.7.0）+ 认证 API 补全（V0.8.0）+ 密码策略（V0.9.0）+ 外部 IdP 桥接（V0.9.2/0.9.3）+ 外部身份联邦 Phase1 适配（V0.9.4，ADR107）+ 票据 SPA 兑现（V0.10.0/0.10.1）+ 端点契约化（V0.12.0：MapGenerated + ProblemDetails）+ 业务兑票端点（V0.14.0：`/login/ticket/redeem`） |
-| AuthSurface（授权面） | V0.1.0-0.3.1 | 授权面（AuthCenter 集成）——跨扩展授权组合面 + 表名对齐 TKWF_AuthGrant + UserCenter DTO 归主包（V0.2.0）+ 软禁用（V0.2.1）+ 批次管理端与码侧契约（V0.3.0，T-0~T-8） |
-| TrustCenter（信任中心） | V0.1.0-0.3.3 | 认证体系信任中枢（2026-10-09 自 Federation 剥离）——应用注册 + token2 ES256 + accesscode + 安全数据投递；契约在 `TrustCenter.Abstractions`；外部身份联邦 Phase1 适配（V0.2.1，ADR107） |
-| Federation（联邦互联） | V0.1.0-0.19.0 | 认证体系对外连接层壳（TrustCenter 剥离后重定位）——平台 IdP 连接 + `/feberation/*` 路由（V0.7.0 破坏性变更自 `/sso/*`）+ 多通道设施（IChannelRegistry）+ 外部 IdP 桥接借道 + 外部身份联邦 Phase1 适配（V0.7.1，ADR107）+ 渠道关注关系域（V0.11.0）+ oauth 装配层修复（V0.19.0） |
-| Federation.{平台}（Oidc/Google/Microsoft/DingTalk/WeCom/WeChat/QQ/Alipay） | V0.1.0-0.18.0 | 平台网关库 8 个——通用 OIDC 基座（M1）/ Google·Microsoft（M2）/ 钉钉·企业微信（M3/M4，V0.4.2 I2-2 契约跟进）/ 微信公众平台（V0.3.1 验签纵深 + V0.17.1 sub_button 双形状修复）/ QQ 互联（出站-only）/ 支付宝（RSA2 双向签名） |
-| MFA（多因素认证） | V0.1.0-0.3.0 | 第二因素验证服务——TOTP + SMS 双方法 + 挑战票据 + 恢复码（独立扩展零依赖）+ 原子消费 ADR89 + E4 密钥管理（V0.2.0）+ IRateLimitCheck 迁移（V0.2.1）+ 安全加固（V0.3.0） |
+| Permissions（权限） | V0.7.0-0.9.10 | 权限定义 / fail-closed 检查 / 编译期权限名校验（PERM001）+ 领域自治整改 + 暴露面收敛（V0.9.8/0.9.9：ADR129） |
+| Identity（身份） | V0.3.0-0.7.0 | 用户 / 角色 / 用户角色分配 + 凭据验证 + VEntity 跨表 JOIN + REST 直接暴露 + 领域自治整改 + 表名前缀批次 |
+| Account（账户） | V0.3.0-0.6.0 | 账户锁定 + 密码重置 + 登录历史与异常检测 + 依赖倒置 |
+| AuthCenter（认证中心） | V0.1.0-0.21.0 | 认证中心——令牌体系（RS256 JWT + Refresh rotation + 黑名单）/ 认证矩阵 Provider（短信/微信/密码）/ 身份适配层 / 平台凭证 + 内建端点（V0.6.0）+ E4 密钥管理（V0.7.0）+ 认证 API 补全（V0.8.0）+ 密码策略（V0.9.0）+ 外部 IdP 桥接（V0.9.2/0.9.3）+ 外部身份联邦 Phase1 适配（V0.9.4，ADR107）+ 票据 SPA 兑现（V0.10.0/0.10.1）+ 端点契约化（V0.12.0：MapGenerated + ProblemDetails）+ 业务兑票端点（V0.14.0：`/login/ticket/redeem`） |
+| AuthSurface（授权面） | V0.1.0-0.5.0 | 授权面（AuthCenter 集成）——跨扩展授权组合面 + 表名对齐 TKWF_AuthGrant + UserCenter DTO 归主包（V0.2.0）+ 软禁用（V0.2.1）+ 批次管理端与码侧契约（V0.3.0，T-0~T-8） |
+| TrustCenter（信任中心） | V0.1.0-0.4.0 | 认证体系信任中枢（纯信任内核）——应用注册 + token2 ES256 + accesscode + 安全数据投递；契约在 `TrustCenter.Abstractions`；外部身份联邦 Phase1 适配（V0.2.1，ADR107） |
+| Federation（联邦互联） | V0.1.0-0.19.0 | 认证体系对外连接层壳——平台 IdP 连接 + `/feberation/*` 路由 + 多通道设施（IChannelRegistry）+ 外部 IdP 桥接借道 + 外部身份联邦 Phase1 适配（V0.7.1，ADR107）+ 渠道关注关系域（V0.11.0）+ oauth 装配层修复（V0.19.0） |
+| Federation.{平台}（Oidc/Google/Microsoft/DingTalk/WeCom/WeChat/QQ/Alipay） | V0.1.0-0.19.2 | 平台网关库 8 个——通用 OIDC 基座（M1）/ Google·Microsoft（M2）/ 钉钉·企业微信（M3/M4，V0.4.2 I2-2 契约跟进）/ 微信公众平台（V0.3.1 验签纵深 + V0.17.1 sub_button 双形状修复）/ QQ 互联（出站-only）/ 支付宝（RSA2 双向签名） |
+| MFA（多因素认证） | V0.1.0-0.4.3 | 第二因素验证服务——TOTP + SMS 双方法 + 挑战票据 + 恢复码（独立扩展零依赖）+ 原子消费 ADR89 + E4 密钥管理（V0.2.0）+ `IRateLimitCheck` 注入（V0.2.1）+ 安全加固（V0.3.0） |
 | Navigation（导航/菜单） | V0.1.0-0.1.2 | 菜单数据模型 / 贡献机制 / 权限过滤 |
-| AuditLogging（审计日志） | V0.3.0-0.5.1 | 审计日志 FreeSql 存储 + 统计聚合 + 保留天数清理 + 管理 API + 聚合 SQL 下推 + 领域自治整改 |
+| AuditLogging（审计日志） | V0.3.0-0.10.0 | 审计日志 FreeSql 存储 + 统计聚合 + 保留天数清理 + 管理 API + 聚合 SQL 下推 + 领域自治整改 |
 | Settings（设置） | V0.2.0-0.3.1 | 全局/用户级配置持久化 + 分层读取 + 领域自治整改（删伪 Store）+ 配置分层倒查删死字段（V0.3.1） |
 | BlobStoring（二进制存储） | V0.2.0-0.3.1 | 大对象本地文件系统存储 + 流式下载 + 路径穿越修复（V0.3.1）+ 领域自治整改 |
 | Emailing（邮件） | V0.2.0-0.3.0 | SMTP/MailKit 邮件发送 + 指数退避重试 + 领域自治整改 |
 | DataDictionary（数据字典） | V0.2.0-0.3.0 | 字典定义 + 项 + 按编码查询 + VEntity 读模型联邦 + 领域自治整改 |
 | Tagging（标签存储） | V0.4.0-0.4.6 | 标签存储扩展（算法已回归 `TKW.Framework.Utility.Tags`；AC 自动机批量匹配 + 聚合 SQL 下推 + 领域自治整改） |
 | PrintTemplates（打印模板） | V0.1.0-0.3.0 | 打印模板引擎与版本化（Scriban + Draft/Active/Archived 生命周期）+ VEntity 化 |
-| Metrics（指标引擎） | V0.2.1 | 业务指标计算引擎（规格文档驱动复合指标 + 指标结果持久化） |
-| Analytics（分析服务） | V0.1.0 | 业务分析服务（spec 文件驱动 + flint 单一真相 JsonDocument，D20 Stage 1） |
-| Dashboard / DataPort | V0.1.0-0.1.5 | 仪表盘 / 导入导出（V0.1.5 幂等与锁死治理） |
-| Notifications（通知中心） | V0.2.0-0.6.3 | 通知中心——多通道路由 + SignalR 通道 + 通知本地化 + REST 直接暴露 + 领域自治整改 + 表名前缀批次 |
+| Metrics（指标引擎） | V0.3.0 | 业务指标计算引擎（规格文档驱动复合指标 + 指标结果持久化） |
+| Analytics（分析服务） | V0.1.1 | 业务分析服务（spec 文件驱动 + flint 单一真相 JsonDocument，D20 Stage 1） |
+| Dashboard / DataPort | Dashboard V0.1.3 / DataPort V0.2.0 | 仪表盘 / 导入导出（V0.1.5 幂等与锁死治理） |
+| Notifications（通知中心） | V0.2.0-0.8.0 | 通知中心——多通道路由 + SignalR 通道 + 通知本地化 + REST 直接暴露 + 领域自治整改 + 表名前缀批次 |
 | BackgroundJobs（+Quartz） | V0.1.0-0.4.1 | 后台任务持久化 + 周期调度（IRecurringBackgroundJobManager，ADR91）+ 领域自治整改 |
-| HealthCheck / RateLimiting | V0.1.0-0.3.0 | 健康检查 / 限流（含点检查原语 SqlCountRateLimitCheck V0.3.0） |
-| SecurityLog（+Abstractions） | V0.1.0-0.4.0 | 安全日志（契约拆包 + 聚合 SQL 下推 + 领域自治整改） |
+| HealthCheck / RateLimiting | V0.1.0-0.3.1 | 健康检查 / 限流（含点检查原语 SqlCountRateLimitCheck V0.3.0） |
+| SecurityLog（+Abstractions） | V0.1.0-0.5.2 | 安全日志（契约拆包 + 聚合 SQL 下推 + 领域自治整改） |
 | Approval / OrganizationUnit / Calendar / FileManagement / FeatureManagement | V0.1.0-0.5.0 | 审批流 / 组织单元 / 日历排程 / 文件管理（V0.4.1 表名前缀批次） / 功能管理（含领域自治整改） |
-| 契约包（`.Abstractions`） | V0.1.0-0.2.0 | Permissions/Emailing/BlobStoring/SecurityLog/Account/Navigation/TrustCenter 契约抽取（ADR48/50 依赖倒置） |
+| 契约包（`.Abstractions`） | V0.1.0-0.7.0 | Permissions/Emailing/BlobStoring/SecurityLog/Account/Navigation/TrustCenter 契约抽取（ADR48/50 依赖倒置） |
 
 > **完整清单/版本/状态**以扩展仓库 [`TKWF.Extensions`](https://github.com/LoongBa/TKWF.Extensions) README 扩展一览表为准（本站 [扩展子系列索引](./index.md) 已同步）。P0 全部实施完毕（原 P0 剩余 PrintTemplates 已落地）；P1/P2 候选模块约 45 个（本地化、CMS、支付、CRM、AI 等）按需作为扩展提供。
 >
-> **V4.9.80 扩展独立仓库**：扩展代码/测试/指南从主框架迁至公开仓库 [`TKWF.Extensions`](https://github.com/LoongBa/TKWF.Extensions)，独立版本（v0.1.0 起）+ 独立 NuGet（规划）；各扩展有独立使用指南（`docs/{扩展}/...-使用指南.md`）。扩展模块开发文档（开发方案/ADR/总览跟踪）留在主框架 `03_扩展模块/`（私有）。本页聚焦扩展机制本身。
+> **扩展仓库**：扩展代码/测试/指南在公开仓库 [`TKWF.Extensions`](https://github.com/LoongBa/TKWF.Extensions)，独立版本（v0.1.0 起）+ 独立 NuGet（规划）；各扩展有独立使用指南（`docs/{扩展}/...-使用指南.md`）。扩展模块开发文档（开发方案/ADR/总览跟踪）在主框架 `03_扩展模块/`（私有）。本页聚焦扩展机制本身。
 
 ---
 
@@ -275,9 +275,9 @@ public class MyHostInitializer : DomainHostInitializerBase<MyUserInfo>
 | **Phase 2 接线基座** | V4.9.71 | 三钩子实际接线（`ConfigureServices`/`ConfigureFilters`/`InitializeAsync`）、扩展清单 API（`ITkExtensionContainer`/`ITkExtensionRegistry`）、按需启停（`IsEnabled`） | ✅ 已实施 |
 | **Phase 2 业务模块** | V4.9.72-79 | 首批验证模块（Permissions/Navigation/Tagging）作为独立扩展包落地 | ✅ 已实施 |
 | **Phase 3 收尾** | V4.9.75-77 | GateRules `SourceExtension` + DI 全图验证（`TKWF_DI001`）+ `FreeSqlPermissionStore` + 配置结构验证（`TKWF_OPT0xx`）+ 有状态扩展单例（D2） | ✅ 已实施 |
-| **独立仓库化** | V4.9.80+ | 扩展迁至 `TKWF.Extensions` 公开仓库，独立版本；框架内核去泛型化（ADR42）配合扩展 SG1 化 | ✅ 已实施 |
+| **独立仓库** | V4.9.80+ | 扩展在 `TKWF.Extensions` 公开仓库独立版本发布；框架内核去泛型化（ADR42）+ 扩展 SG1 化 | ✅ 已实施 |
 | **门控体系** | V4.9.84-85 | 扩展模块引入门控（ADR46）+ 权威注册源上提（ADR47）+ 扩展机制编译期化（ADR48）+ 三层门控（ADR50） | ✅ 已实施 |
-| ~~能力引用~~ | — | `RequiresCapability` / `ProvidesCapability` 声明式软依赖 | ⛔ 已废弃（ADR37 决策 5） |
+| 运行时能力发现（软依赖） | — | 依赖以显式 ProjectReference 表达 | ⛔ 不实施（ADR37 决策 5） |
 
 > **结论**：扩展机制基座 + 接线 + 首批业务模块 + 收尾 + 独立仓库化 + 门控体系全部落地。现在就可以开发自己的扩展（见 [扩展机制：如何开发扩展](./development.md)），并直接参考 `TKWF.Extensions` 仓库中的官方扩展实现。
 

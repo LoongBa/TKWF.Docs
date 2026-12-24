@@ -127,6 +127,10 @@ const logs = factory.makeN(5, { status: "SUCCESS" });
 
 > `computed` 在 `relations` 之后——可引用 FK 字段（如 `merchantId` 已在第 2 步生成）。
 
+> **Decimal 字段（v4.10.181 起，ADR163）**：TS 侧 Decimal 由生成物 `/** @tkwf/decimal */` 元数据精确识别（`kind:"decimal"`），mock 工厂/zod/模板据此生成**数值字符串（整数文本）**；**字段名启发式已删除**——普通 string 字段即使名为 `amount`/`price` 也不会再被转成数字串。手写 `_types` 可用 `kind:"decimal"`（穷举 `kind` 的 switch 需补分支）；须与 `@tkwf/tsclient` **1.10.0**、`@tkwf/tsclient-mock` **1.8.0** 同批升级并重生成两份生成物。
+>
+> **MockDataSpec 跨语言 `kind:"decimal"`（v4.10.183 起，mock 1.8.0）**：spec 的 `kind` 枚举含 `"decimal"`，TS schema 与 C# `MockDataSpecValidator`/`BogusDataGenerator` 单源对齐；`range` 缺省 `0..100`、`min`/`max` 为 int32，数值输出为规范十进制文本。**`computed` + `kind:"decimal"` 组合已支持**（C-37：TS 走 BigInt 精确十进制 `decimal-math`，C# 走 `decimal`；溢出/严格语法被拒时该字段无值，不中断数据集生成）。
+
 **使用**：
 ```typescript
 import { generateFromSpec } from "@tkwf/tsclient-mock";
@@ -194,7 +198,7 @@ importDatasetSeed(json)            ← 或：C# Bogus 加载同一 spec 独立�
 | **转换** | TS `exportDatasetSeed` → JSON → C# `DacMigrator` 写 DB | 精确一致 |
 | **重新生成** | C# Bogus 加载同一 `MockDataSpec` 独立生成 | 同 seed 确定性（**仅限双方交集策略**，见下方 caveat） |
 
-> ⚠️ **可移植性边界（[D07M](https://github.com/LoongBa/TKW.Framework/blob/master/docs/D07M-RPC-前端客户端-ts-client-mock-设计方案.md) §6）**：`computed` / `enum` 为 **TS 侧专属策略，不可移植到 C# 路径**。TS 侧支持 11 种策略（含 `computed`/`enum`），C# 侧（`_Domain.Testing/Mock`，ADR09/v4.9.44）仅支持 **10 种策略**（含 `weighted`，**无** `computed`/`enum`）。C# 加载含 `computed`/`enum` 的 spec 会**静默产出 null**——因此"C# Bogus 加载同一 spec 独立生成"对上述策略**不成立**。跨语言共享时请只用双方交集策略，或走「转换」路径（TS `exportDatasetSeed` → JSON → C# `DacMigrator`）。
+> **可移植性边界（[D07M](https://github.com/LoongBa/TKW.Framework/blob/master/docs/D07M-RPC-前端客户端-ts-client-mock-设计方案.md) §6）**：TS 与 C# 两端**策略集合已对齐**（`MockDataSpec` 单源 schema：11 策略 + 4 分布，均含 `computed`/`enum`/`weighted`；C# 侧 computed 在全部普通字段就绪后求值，`computed` + `kind:"decimal"` 走精确十进制）。需要**逐字节一致的种子数据**时仍建议走「转换」路径（TS `exportDatasetSeed` → JSON → C# `DacMigrator`）——两端各自随机的样本本就不同，重新生成只保证同 schema 下的形态正确。
 
 **TS 端**：
 ```typescript

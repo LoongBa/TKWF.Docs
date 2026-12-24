@@ -78,9 +78,9 @@ description: TKWF.Framework 主要 NuGet 包清单，按职责分层组织。
 
 | SDK | 仓库 | 说明 |
 |:----|:-----|:-----|
-| `@tkwf/tsclient` | [LoongBa/tkwf-tsclient](https://github.com/LoongBa/tkwf-tsclient) | TypeScript 端（npm 发布），共享 IR 抽取器/emitter 的来源仓 |
-| `tkwf_dart_client` / `tkwf_dart_flutter` | [LoongBa/tkwf-dart-client](https://github.com/LoongBa/tkwf-dart-client) | Dart / Flutter 端（当前不发布 pub.dev）；GraphQL-only 最小切片 |
-| `tkwf_sdk` | [LoongBa/tkwf-arkts-client](https://github.com/LoongBa/tkwf-arkts-client) | ArkTS / HarmonyOS 端（HAR 运行时 + 生成契约）；首批 GraphQL-only 最小切片 |
+| `@tkwf/tsclient` | [LoongBa/tkwf-tsclient](https://github.com/LoongBa/tkwf-tsclient) | TypeScript 端（npm 发布，1.10.0），共享 IR 抽取器/emitter 的来源仓 |
+| `tkwf_dart_client` / `tkwf_dart_flutter` | [LoongBa/tkwf-dart-client](https://github.com/LoongBa/tkwf-dart-client) | Dart / Flutter 端（当前不发布 pub.dev，0.7.0）；GraphQL 与 REST 运行期均已落地 |
+| `tkwf_sdk` | [LoongBa/tkwf-arkts-client](https://github.com/LoongBa/tkwf-arkts-client) | ArkTS / HarmonyOS 端（HAR 运行时 + 生成契约，0.5.0）；GraphQL 与 REST 运行期均已落地（无 upload API 边界） |
 | `TKWF.Domain.Api`（C# `ApiClient`） | NuGet | Wasm 端：框架内 SG3 生成强类型代理，随框架包发布（见上方 NuGet 包索引） |
 
 

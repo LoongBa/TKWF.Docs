@@ -121,7 +121,7 @@ public class XxxDomainInitializer : DomainHostInitializerBase<XxxUserInfo>
 > - **注册自定义 `IPermissionStore`**（推荐）：实现为继承 `DomainServiceBase` 的领域服务，内部经 `User.Use<PermissionGrantEntityDataService>()` 组合 DataService，用 `services.AddConstructibleService<IPermissionStore, MyDbPermissionStore>()` 注册（`TryAdd` 语义 → 消费方实现优先）。
 > - **启用 `PermissionGrantEntityDataService`**：为 `PermissionGrantEntity` 提供自定义 `IEntityDAC<T>`（如 `UseFreeSqlEntityDAC()`），由 DataService 承接真实读写。
 >
-> 历史说明：框架早期曾内置 FreeSql 版 store，该类已在 **v4.9.80 扩展迁出时删除**，扩展仓也不存在——不要按旧文档查找或手写它。
+> **持久化边界**：扩展不提供内置**持久化** Store——默认注册 `NoOpPermissionStore`（读恒拒绝），须注册自定义 `IPermissionStore`（或为 `PermissionGrantEntity` 提供 `IEntityDAC<T>`）。
 
 ### Step 2：声明权限定义（贡献者）
 
@@ -375,7 +375,7 @@ IPermissionStore.GetAsync("Order.Create", "User", userId)
 | 反模式 | 说明 | 正确做法 |
 |:--|:--|:--|
 | 启用 Permissions 但未接线真实 store | 默认 NoOp，所有 `[RequirePermission]` 恒拒绝 | 注册自定义 `IPermissionStore`（继承 `DomainServiceBase`），或为 `PermissionGrantEntity` 提供自定义 `IEntityDAC<T>` |
-| 假设存在"内置 FreeSql store 开箱可用" | 旧版本内置的 FreeSql store 已随 v4.9.80 扩展迁出删除，扩展仓也不提供 | 自定义 `IPermissionStore` 或为 `PermissionGrantEntity` 提供 `IEntityDAC<T>` |
+| 假设存在"内置持久化 store 开箱可用" | 默认仅注册 `NoOpPermissionStore`（读恒拒绝） | 自定义 `IPermissionStore` 或为 `PermissionGrantEntity` 提供 `IEntityDAC<T>` |
 | 用 `IPermissionChecker.IsGrantedAsync` 当安全门 | 软判断不抛异常，可被绕过 | 用 `[RequirePermission]`（fail-closed） |
 | 权限名用自由字符串散落各处 | 拼写错误运行时才发现（fail-closed 拒绝） | 定义常量/贡献者集中声明 |
 | 在贡献者 `Define()` 里做 IO/数据库查询 | 贡献者应纯声明式；ConfigureServices 阶段无 DI | 权限定义静态声明，动态数据放 store |

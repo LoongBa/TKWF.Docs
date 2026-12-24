@@ -7,7 +7,7 @@ _layout: landing
 <div class="hero-section">
   <div class="hero-badges">
     <img src="https://img.shields.io/badge/.NET-10-blue" alt=".NET 10" />
-    <img src="https://img.shields.io/badge/version-4.10.180-green" alt="Version 4.10.180" />
+    <img src="https://img.shields.io/badge/version-4.10.194-green" alt="Version 4.10.194" />
     <img src="https://img.shields.io/badge/Agentic-Engineering-purple" alt="Agentic Engineering" />
   </div>
 <h1>TKW.Framework — 让 Agentic Engineering 更可控、更可靠的软件开发框架</h1>
@@ -105,7 +105,7 @@ public class OrderService(DomainUser<AppUserInfo> user)
   <div class="banner-icon">🧩</div>
   <div class="banner-content">
     <h3>领域自治 — 编译即运行，零运行时惊喜</h3>
-    <p>DomainUser 不进 DI 容器不会串号、不经动态代理、不被运行时反射——<strong>代码所写即所得</strong>，AI 和人类看到同一份可预测的执行流。<br>20+ 编译期诊断直接 fail build，结构错误编译期暴露，不合规代码根本编译不过。</p>
+    <p>DomainUser 不进 DI 容器不会串号、不经动态代理、不被运行时反射——<strong>代码所写即所得</strong>，AI 和人类看到同一份可预测的执行流。<br>138 个编译期诊断直接 fail build，结构错误编译期暴露，不合规代码根本编译不过。</p>
   </div>
 </div>
 
@@ -502,7 +502,7 @@ tkwf-tsclient-mock → Mock 数据生成
   <div class="feature-card">
     <div class="card-icon">🛡️</div>
     <h3>两道防线</h3>
-    <p>编译期拦截结构性错误（20+ 诊断），运行时拦截行为错误（授权/验证/事务）。</p>
+    <p>编译期拦截结构性错误（138 个诊断），运行时拦截行为错误（授权/验证/事务）。</p>
   </div>
   <div class="feature-card">
     <div class="card-icon">🔐</div>
@@ -512,7 +512,7 @@ tkwf-tsclient-mock → Mock 数据生成
   <div class="feature-card">
     <div class="card-icon">🏗️</div>
     <h3>ORM 可扩展</h3>
-    <p>内置 FreeSql + MockEntityDac（测试），<code>IEntityDAC</code> ORM 无关抽象，可扩展支持其它。</p>
+    <p>内置 FreeSql 与 EF Core 10（ORM 中性查询/聚合原语）+ MockEntityDac（测试），<code>IEntityDAC</code> ORM 无关抽象，可扩展支持其它。</p>
   </div>
 </div>
 
@@ -524,9 +524,9 @@ tkwf-tsclient-mock → Mock 数据生成
 
 | 版本 | 日期 | 核心内容 |
 |:-----|:-----|:---------|
-| **4.10.180** | 2026-12-23 | Decimal 标量单源化（四端/ADR162）+ ArkTS F4 AuthCrypto 能力检查；tag `v4.10.180` 已打并推送（`5d9e2c… |
-| **4.10.179** | 2026-12-22 | 枚举字面量三端修复 + 真实 HC 契约一致性测试 |
-| **4.10.178** | 2026-12-22 | AuthCenter 边界收敛 Phase 3 框架侧：F3-1 跨程序集门面自注册一等支持 + F3-2 OAuth 失败语义对齐与共享 HTTP 原语→ 审… |
+| **4.10.194** | 2026-12-24 | docs(v4.10.192->v4.10.194): Blazor 文化切换发行版本重标（193 已占先） |
+| **4.10.193** | 2026-12-24 | v4.10.193: SG1静态属性元数据排除 + DomainUser.Use AOP DI解析失败守卫语义统一（转达 T2/T3） |
+| **4.10.191** | 2026-12-24 | v4.10.191: Metrics Funnel 时间缺失显式报错 + AnalyticsSpecValidator status/specKey 收紧 |
 
 > 完整变更历史见 [TKWF CHANGELOG](https://github.com/LoongBa/TKW.Framework/blob/master/docs/CHANGELOG.md)
 

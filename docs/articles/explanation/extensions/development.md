@@ -111,7 +111,7 @@ public interface IWebExtension
 |:--|:--|:--|
 | `ConfigureServices` | `UseWebExtensions` 收集时立即执行（Build 前） | 仅 Web 宿主注册；**注册领域业务类型（Store/Manager/DataService/门面）→ 编译报错**（`TKWF_SG1b_WEBEXT_001`） |
 | `ConfigureMiddleware` | `MiddlewareAnchor`（默认 `BeforeAuthentication`；`AfterRouting` 在 UseRouting 后） | 扩展不得接触 builder/路径之外的宿主设施 |
-| `DeclareEndpoints` | 与 `UseApiService` 共用延迟端点队列 | **F13 破坏性迁移**：`ConfigureEndpoints(builder)` 已移除（不留 Obsolete），`IExtensionEndpointRegistry` 是全仓唯一端点登记通道 |
+| `DeclareEndpoints` | 与 `UseApiService` 共用延迟端点队列 | **F13**：`IExtensionEndpointRegistry` 是全仓唯一端点登记通道 |
 | `DeclareProtocolEndpoints` | 厚协议专用 | raw body/XML 回复/302/GET+POST 同路径等**不可生成化**端点（Oracle C+E 裁定） |
 
 **端点声明形态（v4.10.82 F13）**——扩展门面契约经注册表生成化，不手写 minimal API：
@@ -198,7 +198,7 @@ public class PermissionExtensionInitializer : ExtensionInitializer<MyUserInfo>
 }
 ```
 
-**不需要引入 `IInterceptorFilter` 接口**——与现有过滤器基类统一，避免双类型系统。既有 `Add(DomainFilterAttribute)` 按实例入口保留，向后兼容。
+**不需要引入 `IInterceptorFilter` 接口**——与现有过滤器基类统一，避免双类型系统。`Add(DomainFilterAttribute)` 按实例入口注册。
 
 ---
 
@@ -344,11 +344,11 @@ Navigation → Permissions                ❌ TKWF0022 Error
 | **独立仓库化** | V4.9.80+ | 扩展迁至公开仓库 `TKWF.Extensions`（独立版本 v0.1.0+）；框架内核去泛型化（ADR42）；Tagging/Account/Identity/AuditLogging/Settings 等扩展迁出 | ✅ 已实施 |
 | **Tagging 瘦身（ADR52）** | V4.9.91 | 标签算法（`ITagService`/`TagService` + 分词/匹配流水线）回归 `TKWF.Utility`（`TKW.Framework.Utility.Tags`）；`TKWF.Ext.Tagging` 瘦身为标签存储扩展（V0.2.0，持久化 V0.3.0 实施） | ✅ 已实施 |
 | **门控体系** | V4.9.84-85 | 扩展模块引入门控（ADR46 `TKWFEnabledExtension`）+ 权威注册源上提（ADR47）+ 编译期实例化（ADR48 D4）+ 三层门控（ADR50 `TKWF0030-33`） | ✅ 已实施 |
-| ~~Phase 3 能力引用~~ | — | `RequiresCapability` / `ProvidesCapability` + SG 编译期校验 | ⛔ 已废弃（ADR37 决策 5） |
+| 运行时能力发现（软依赖） | — | 不实施（ADR37 决策 5）：依赖以显式 ProjectReference 表达 | ⛔ 不实施 |
 
 > **结论**：扩展机制基座 + 接线 + 首批业务模块 + 收尾 + Phase 3 + 独立仓库化 + 门控体系全部落地——现在就可以开发自己的扩展，并直接参考 [`TKWF.Extensions`](https://github.com/LoongBa/TKWF.Extensions) 仓库中官方 `TKWF.Ext.Permissions` / `TKWF.Ext.Navigation` 实现（V4.9.80 起迁移至独立仓库，独立版本 v0.1.0+）。
 
-> ⛔ **能力引用机制（ADR37 决策 5，V4.9.75 正式废弃）**：`RequiresCapability` / `ProvidesCapability` 声明式软依赖原计划 V4.9.75+ 引入，因 **YAGNI 持续成立**（无真实软依赖案例）+ **编译期 ProjectReference 已覆盖依赖声明**（ADR39 Navigation 的依赖即 `ProjectReference`）而废弃。`FrameworkCapability` 常量保留仅供向后兼容引用。**显式 ProjectReference 优先于运行时能力发现**——接口是契约、DI 注册是能力提供。
+> **依赖声明用显式 ProjectReference**（ADR37 决策 5）：框架不提供运行时能力发现（无 `RequiresCapability`/`ProvidesCapability` 软依赖）——接口是契约、DI 注册是能力提供；扩展间依赖以 ProjectReference 表达（如 Navigation 依赖 Permissions）。
 
 ---
 

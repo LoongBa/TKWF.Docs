@@ -111,6 +111,10 @@
       href: articles/client/rest-client.md
     - name: ts-client-mock 前端 Mock 测试
       href: articles/client/ts-client-mock.md
+    - name: Dart / Flutter 客户端最佳实践
+      href: articles/client/dart-client.md
+    - name: ArkTS / HarmonyOS 客户端最佳实践
+      href: articles/client/arkts-client.md
 - name: ⚙️ 进阶
   href: articles/advanced/configuration.md
   items:

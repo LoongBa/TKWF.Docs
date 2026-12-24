@@ -71,7 +71,7 @@ services.UseApiClient<AppUserInfo>(gql, new DomainClientOptions
 不存在 `ITokenProvider`。Token 由传输客户端自持（`GraphQLClient.SetToken`），或经登录结果自动写入：
 
 ```csharp
-// 方式一：手动设置 Token（兼容模式，GraphQLClient.cs）
+// 方式一：手动设置 Token（GraphQLClient.cs）
 var gql = new GraphQLClient("https://api.example.com");
 gql.SetToken("session-token");
 

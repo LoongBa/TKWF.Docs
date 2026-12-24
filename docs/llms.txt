@@ -5,14 +5,14 @@
 **TKWF.Domain** 是一个面向 Agentic Engineering 的 .NET 10 领域自治框架，双核定位：
 
 - **人机协同**：人类定义业务意图（Service + 标注），AI 按 skill 编写实现，框架编译期生成管道代码
-- **架构降负**：15 Skills（AE-Kit）分步引导 + 活文档替代源码阅读 + 编译期约束兜底，降低 Agent 上下文加载和推理复杂度
+- **架构降负**：16 个框架级 Skills（AE-Kit）分步引导 + 活文档替代源码阅读 + 编译期约束兜底，降低 Agent 上下文加载和推理复杂度
 
 ## 核心概念
 
 - **领域自治**：DomainUser 自持实例化，不依赖 DI 容器，Service 通过 User.Use<T>() 显式消费，杜绝串号
 - **编译期 AOP**：Source Generator 在编译时生成 AOP 装饰器，零运行时反射，性能开销接近零
 - **代码生成**：[GenerateController] 标注 Service → SG 自动生成控制器、GraphQL Resolver、强类型客户端
-- **两道防线**：编译器拦截结构性错误（20+ 诊断）；运行时拦截行为错误（授权/验证/事务）
+- **两道防线**：编译器拦截结构性错误（138 个诊断）；运行时拦截行为错误（授权/验证/事务）
 - **多协议**：一份 Service 定义 → GraphQL + REST + RPC 三端自动暴露
 - **框架级 CQRS**：Entity 写模型 / VEntity 读模型类型级分离，EQR 统一查询入口（3 跳零反射），AutoQuery 消除 80% 查询 Service，ViewSql + StatsDto 自动聚合，三端统一 User.Query<T>() API
 - **安全体系**：AuthorityFilter + Role-based 授权 + Challenge-Response 登录 + SystemActor 角色
@@ -62,6 +62,8 @@
 - [REST 传输](/articles/transport/rest-minimal-api.html)
 - [RPC 远程调用](/articles/transport/rpc.html)
 - [客户端 SDK](/articles/client/api-client.html)
+- [Dart / Flutter 客户端最佳实践](/articles/client/dart-client.html)
+- [ArkTS / HarmonyOS 客户端最佳实践](/articles/client/arkts-client.html)
 - [配置参考](/articles/advanced/configuration.html)
 - [最佳实践](/articles/advanced/best-practices.html)
 - [NuGet 包索引](/articles/advanced/packages.html)
@@ -69,7 +71,7 @@
 
 ## 版本信息
 
-- 当前同步版本：V4.10.180
+- 当前同步版本：V4.10.194
 - 完整变更历史：[TKWF CHANGELOG](https://github.com/LoongBa/TKW.Framework/blob/master/docs/CHANGELOG.md)
 
 ## V5.0 路线图

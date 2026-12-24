@@ -172,7 +172,7 @@ const list = await Tkwf.User.Query<Order>()
 
 ### AutoQuery + ViewSql + StatsDto
 
-- **AutoQuery**：VEntity 查询自动化（`ExposeGraphqlQuery` 默认开启 + GraphQL Connection 零代码生成），消除 80% 手写查询 Service。遗留的 `AutoQuery`/`IsGraphQLQueryable` 属性已移除（V4.9.102），统一走 `ExposeRestQuery`/`ExposeGraphqlQuery`
+- **AutoQuery**：VEntity 查询自动化（显式 `ExposeGraphqlQuery = true` + GraphQL Connection 零代码生成），消除 80% 手写查询 Service。遗留的 `AutoQuery`/`IsGraphQLQueryable` 属性已移除（V4.9.102），统一走 `ExposeRestQuery`/`ExposeGraphqlQuery`；V4.10.189（ADR166）起两者默认均 `false`，须显式开启（fail-closed）
 - **ViewSql**：SQL 视图定义 + **编译期列名校验**（SG1a warning + 运行时启动阻断）
 - **StatsDto**：xCodeGen自动从 ViewSql 的 `SUM/COUNT/AVG` 生成统计 DTO
 
@@ -208,7 +208,7 @@ public class ReportService(DomainUser<AppUserInfo> user) : DomainServiceBase<App
 
 TKWF 的架构约束让 AI 生成代码**结构性可靠**：
 
-- **编译期约束** — SG 在编译时验证所有结构性契约（诊断码体系 134 项属性，含 Error/Warning 分级；以 D18A 总表为准），不合规直接报错
+- **编译期约束** — SG 在编译时验证所有结构性契约（诊断码体系 138 项属性，含 Error/Warning 分级；以 D18A 总表为准），不合规直接报错
 - **两道防线** — 编译器拦截结构性错误（接口/返回类型/命名/架构边界）；运行时拦截行为错误（授权/验证/事务）
 - **粒度细分** — 元数据管线分五生成器（SG1a/SG1b/SG2a/SG2b/SG3），每层职责单一，Agent 无需理解全局架构
 - **16 个框架级 Skills（AE-Kit）** — 设计→实体→业务→服务→测试→前端→UI→发布，Agent 按 skill 分步完成开发

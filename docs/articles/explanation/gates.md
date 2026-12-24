@@ -14,7 +14,7 @@ description: TKWF 门控机制：编译期、运行时启动期、配置期三�
 
 **门控**（Gate）= 框架在编译期或启动期自动检查"声明与配置是否一致"，不一致就报错或警告。核心目标：**尽早发现配置遗漏，而不是在首次调用时抛异常**。
 
-> **诊断码现状**（截至 v4.10.161）：`TKWF_*` 诊断码共 **134 个属性（61 Error / 61 Warning / 12 Info），SG 去重 125 子 ID**（以 `Guard.cs` 实测为准；演进：v4.10.120 查重 123→121、v4.10.122 新增 `TKWF_SG3_PROXY_SKIP`、v4.10.134 新增 `TKWF_SG1b_CTRL009`、v4.10.135 实测校正回 123/114、v4.10.153 新增 `TKWF_SG1b_ATTR001`（→130/去重120）、v4.10.154 新增 `TKWF_SG1b_PAGE005`（→131/去重121）、v4.10.157-160 新增 REST001/NULL001-003/EXTMODULE001/DTOID001/GUARD_008（退役 CTRL005）、v4.10.161 新增 `TKWF_SG2a_CONSTRUCT_FALLBACK`/`TKWF_SG1b_EQR_NS_FALLBACK`（→134/去重125））。完整清单以 `D18A` 诊断码总表为唯一查阅入口（双向漂移门禁 + `DocCounts_HeaderAndGroupRows_MatchGuard` 强制文档计数↔`Guard.cs` 实测同步，引用数字时说明口径）。
+> **诊断码现状**（截至 v4.10.194）：`TKWF_*` 诊断码共 **138 个属性（64 Error / 62 Warning / 12 Info），SG 去重 129 子 ID**（以 `Guard.cs` 实测为准；演进：v4.10.120 查重 123→121、v4.10.122 新增 `TKWF_SG3_PROXY_SKIP`、v4.10.134 新增 `TKWF_SG1b_CTRL009`、v4.10.135 实测校正回 123/114、v4.10.153 新增 `TKWF_SG1b_ATTR001`（→130/去重120）、v4.10.154 新增 `TKWF_SG1b_PAGE005`（→131/去重121）、v4.10.157-160 新增 REST001/NULL001-003/EXTMODULE001/DTOID001/GUARD_008（退役 CTRL005）、v4.10.161 新增 `TKWF_SG2a_CONSTRUCT_FALLBACK`/`TKWF_SG1b_EQR_NS_FALLBACK`（→134/去重125）、v4.10.182 新增 `TKWF_SG3_GUARD_011`（Decimal 集合 Warning，→135/去重126）、v4.10.188 新增 `TKWF_SG2a_REST002`（GET 端点不得带请求体）/`TKWF_SG1b_CTRL010`（扩展端点多个请求体）（→137/去重128）、v4.10.190 新增 `TKWF_SG1a_DI006`（构造注入 ORM/UoW 基础设施，Error；原 DI004 的 `IFreeSql` 变体并入退役）（→138/去重129））。完整清单以 `D18A` 诊断码总表为唯一查阅入口（双向漂移门禁 + `DocCounts_HeaderAndGroupRows_MatchGuard` 强制文档计数↔`Guard.cs` 实测同步，引用数字时说明口径）。
 
 传统框架的问题：缺 Outbox、缺 Provider、缺 Store 等场景都是**静默降级**或**首次调用时抛异常**——违背"编译即验证"理念。
 
@@ -154,7 +154,7 @@ TKWF_SG1a_DI001: 'OrderService' 请求服务接口 'ICacheService' 但无框架�
 | 豁免 | `[DiContractIgnore]` 类级豁免（V4.10.21 ADR71，手写注册类退出 DI 校验） |
 | 边界 | 不验证**运行时手写注册**（SG 看不到运行时代码） |
 
-> **DI 校验三件套**（V4.10.22 闭环）：`DI001`（服务构造依赖无框架注册）、`DI002`（Store/Service 注入 `MetaType.DataService` 类型未注册，含跨扩展，V4.10.8 ADR61 + V4.10.12 补全扫描面）、`DI003`（扩展聚合遗漏——扩展有信号类但未提供聚合通道，V4.10.22 ADR75）。三者均有 Warning/Error 双级别（`[TKWFSeverity]` 切换）。全量诊断码见 D18A 总表（以 Guard.cs 实测为准，v4.10.161：134 属性/61E/61W/12I，去重子 ID 125——D18A 文档头部计数需随 Guard.cs 同步），含 VIEW003/DI001/DI002/DI003/TKWF0034 双级别 + CTRB001-003 贡献者诊断。
+> **DI 校验系列**（V4.10.22 闭环，V4.10.190 扩展）：`DI001`（服务构造依赖无框架注册）、`DI002`（Store/Service 注入 `MetaType.DataService` 类型未注册，含跨扩展，V4.10.8 ADR61 + V4.10.12 补全扫描面）、`DI003`（扩展聚合遗漏——扩展有信号类但未提供聚合通道，V4.10.22 ADR75）、`DI006`（构造注入 ORM/UoW 基础设施——`UnitOfWorkManager`/`IFreeSql`/`DbContext` 及派生，Error 且无降级通道；原 DI004 的 `IFreeSql` 变体并入并退役，一码一因，v4.10.190）。前三个均有 Warning/Error 双级别（`[TKWFSeverity]` 切换）。全量诊断码见 D18A 总表（以 Guard.cs 实测为准，v4.10.194：138 属性/64E/62W/12I，去重子 ID 129——D18A 文档头部计数需随 Guard.cs 同步），含 VIEW003/DI001/DI002/DI003/TKWF0034 双级别 + CTRB001-003 贡献者诊断。
 >
 > 这是门控体系首次覆盖"**构造依赖能否被满足**"——此前只能靠启动时 DI 解析异常暴露，现在编译期即报。dry-run 全仓零误报。
 

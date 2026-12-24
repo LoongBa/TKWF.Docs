@@ -100,7 +100,7 @@ VEntity 的核心是 **ViewSql** —— 在编译期声明 SQL 视图，编译�
 |:--|:--|:--|
 | SQL 视图创建脚本 | xCodeGen | `SyncViewsAsync` 自动执行 |
 | 统计 Dto | xCodeGen `AggregationDetector` | ViewSql 中聚合函数 → StatsDto |
-| GraphQL Connection | SG2 `ApiServiceGenerator` | 列表/分页/过滤/排序零代码（`ExposeGraphqlQuery` 默认 true） |
+| GraphQL Connection | SG2 `ApiServiceGenerator` | 列表/分页/过滤/排序零代码（须显式 `ExposeGraphqlQuery = true`；V4.10.189 起默认 false） |
 | GraphQL 聚合 | SG2 `ApiServiceGenerator` | Hasura 风格 `{entity}_aggregate` |
 | EQR 入口 | SG1b `EntityQueryRoot` | `User.Query<T>()` 统一入口 |
 
@@ -241,12 +241,12 @@ const page = await Tkwf.User.Query<OrderListView>()
     .toPageAsync();
 ```
 
-**GraphQL 通道**：VEntity 默认 `ExposeGraphqlQuery = true`（V4.9.78 起 `QueryExposureDefaults` 统一推导），SG2 自动生成 Connection resolver（`UsePaging + UseProjection + UseFiltering + UseSorting`）——列表/分页/排序/过滤零代码。
+**GraphQL 通道**：VEntity 须显式 `ExposeGraphqlQuery = true`（V4.9.78 起 `QueryExposureDefaults` 统一推导；V4.10.189 ADR166 起 Entity 与 VEntity 一律默认 `false`），SG2 自动生成 Connection resolver（`UsePaging + UseProjection + UseFiltering + UseSorting`）——列表/分页/排序/过滤零代码。
 
 **关键点**：
-- **VEntity 仅支持 GraphQL 查询**（EQR 直连，`ExposeGraphqlQuery` 默认 true）；**不支持 REST 端点**（SG1b early-return 阻断，V4.9.102）
+- **VEntity 仅支持 GraphQL 查询**（EQR 直连，须显式 `ExposeGraphqlQuery = true`）；**不支持 REST 端点**（SG1b early-return 阻断，V4.9.102）
 - REST 查询需通过 **Service 方法包装**——注入 `IEntityReadOnlyDAC<T>` 或 `User.Query<T>()` 手写查询方法（`[RestGet("list")]`）
-- `AutoQuery`/`IsGraphQLQueryable` 旧属性已移除（V4.9.102），统一使用 `ExposeRestQuery`/`ExposeGraphqlQuery`
+- `AutoQuery`/`IsGraphQLQueryable` 旧属性已移除（V4.9.102），统一使用 `ExposeRestQuery`/`ExposeGraphqlQuery`；V4.10.189 ADR166 起两者默认均 `false`（fail-closed，显式 `= true` 才暴露）
 
 ---
 
